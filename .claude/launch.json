@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mobile",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "--cwd", "apps/mobile", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "desktop",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["run", "--cwd", "apps/desktop", "dev"],
+      "port": 5174
+    }
+  ]
+}
