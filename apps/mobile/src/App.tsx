@@ -3,6 +3,7 @@ import "./app.css";
 import { AddTaskSheet } from "./components/add-task-sheet";
 import { type AppView, Footer } from "./components/footer";
 import { TaskDetailSheet } from "./components/task-detail-sheet";
+import { useRoutines } from "./hooks/use-routines";
 import { useTasks } from "./hooks/use-tasks";
 import { dailySections, sections } from "./mock-data";
 import { RoutinePage } from "./pages/routine-page";
@@ -12,6 +13,7 @@ function App() {
   const [view, setView] = useState<AppView>("task");
   const [isAdding, setIsAdding] = useState(false);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
+  const [_openRoutineId, setOpenRoutineId] = useState<string | null>(null);
   const {
     tasks,
     startTask,
@@ -21,6 +23,7 @@ function App() {
     deleteTask,
     moveTask,
   } = useTasks();
+  const { routines } = useRoutines();
 
   const openTask = tasks.find((t) => t.id === openTaskId);
 
@@ -36,7 +39,7 @@ function App() {
             onMoveTask={moveTask}
           />
         ) : (
-          <RoutinePage />
+          <RoutinePage routines={routines} onOpenRoutine={setOpenRoutineId} />
         )}
       </div>
 
