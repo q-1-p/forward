@@ -16,19 +16,29 @@ export type RoutineInput = {
 
 export type ApiClient = ReturnType<typeof createApiClient>;
 
-export const createApiClient = (baseUrl: string) => {
+export type ApiClientOptions = {
+  getToken?: () => string | null;
+  onUnauthorized?: () => void;
+};
+
+export const createApiClient = (
+  baseUrl: string,
+  options?: ApiClientOptions,
+) => {
   const request = async <T>(
     path: string,
     init?: { method: string; body?: unknown },
   ): Promise<T> => {
+    const token = options?.getToken?.() ?? null;
+    const headers: Record<string, string> = {};
+    if (init?.body !== undefined) headers["Content-Type"] = "application/json";
+    if (token !== null) headers.Authorization = `Bearer ${token}`;
     const res = await fetch(`${baseUrl}${path}`, {
       method: init?.method,
-      headers:
-        init?.body === undefined
-          ? undefined
-          : { "Content-Type": "application/json" },
+      headers,
       body: init?.body === undefined ? undefined : JSON.stringify(init.body),
     });
+    if (res.status === 401 && token !== null) options?.onUnauthorized?.();
     if (!res.ok) {
       throw new Error(`${init?.method ?? "GET"} ${path} failed: ${res.status}`);
     }
@@ -36,6 +46,12 @@ export const createApiClient = (baseUrl: string) => {
   };
 
   return {
+    login: (password: string) =>
+      request<{ token: string }>("/auth/login", {
+        method: "POST",
+        body: { password },
+      }),
+
     getSections: () => request<Section[]>("/sections"),
 
     getDailySections: (date: string) =>

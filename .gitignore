@@ -148,3 +148,6 @@ vite.config.ts.timestamp-*
 
 # Wrangler (Cloudflare Workers local dev state / D1 local DB)
 .wrangler/
+
+# Cloudflare Workers local secrets
+.dev.vars

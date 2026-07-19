@@ -8,10 +8,31 @@ import { TaskDetailSheet } from "./components/domain/task/task-detail-sheet";
 import { useRoutines } from "./hooks/use-routines";
 import { useTasks } from "./hooks/use-tasks";
 import { useTodaySections } from "./hooks/use-today-sections";
+import { api } from "./lib/api";
+import { getToken, setToken } from "./lib/auth";
+import { LoginPage } from "./pages/login-page";
 import { RoutinePage } from "./pages/routine-page";
 import { TodayPage } from "./pages/today-page";
 
 function App() {
+  const [isAuthed, setIsAuthed] = useState(() => getToken() !== null);
+
+  if (!isAuthed) {
+    return (
+      <LoginPage
+        onLogin={async (password) => {
+          const { token } = await api.login(password);
+          setToken(token);
+          setIsAuthed(true);
+        }}
+      />
+    );
+  }
+
+  return <Main />;
+}
+
+function Main() {
   const [view, setView] = useState<AppView>("task");
   const [isAdding, setIsAdding] = useState(false);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
