@@ -9,10 +9,10 @@ type RoutineChanges = {
   frequency: RoutineFrequency;
 };
 
-// 開始予定時刻が収まるセクションを割り当てる（範囲外は先頭セクション）
+// 開始予定時刻以前で最も遅い時刻のセクションを割り当てる（該当なしは先頭）
+// 前提: sectionsはAPIが時刻昇順で返す
 const sectionFor = (sections: readonly Section[], time: string) =>
-  sections.find((s) => s.timeRange.start <= time && time < s.timeRange.end) ??
-  sections[0];
+  sections.findLast((s) => s.time <= time) ?? sections[0];
 
 export function useRoutines(sections: readonly Section[]) {
   const [routines, setRoutines] = useState<readonly Routine[]>([]);

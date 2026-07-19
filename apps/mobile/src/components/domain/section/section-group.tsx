@@ -27,7 +27,9 @@ export function SectionGroup({
 
   return (
     <section className="section-group">
-      <h2 className="section-group__title">{section.name}</h2>
+      <h2 className="section-group__title">
+        {section.name} {section.time}
+      </h2>
       <div className="section-group__tasks" ref={setNodeRef}>
         {tasks.map((task) => (
           <TaskRow

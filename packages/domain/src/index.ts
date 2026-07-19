@@ -5,6 +5,5 @@ export * from "./section/daily-section.js";
 export * from "./section/daily-section-id.js";
 export * from "./section/section.js";
 export * from "./section/section-id.js";
-export * from "./section/section-time-range.js";
 export * from "./task/task.js";
 export * from "./task/task-id.js";

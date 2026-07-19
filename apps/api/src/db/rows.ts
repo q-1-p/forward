@@ -6,7 +6,6 @@ import {
   RoutineId,
   type Section,
   SectionId,
-  SectionTimeRange,
   type Task,
   TaskId,
 } from "@task/domain";
@@ -14,29 +13,27 @@ import {
 export type SectionRow = {
   id: string;
   name: string;
-  start: string;
-  end: string;
+  time: string;
 };
 
 export const toSection = (row: SectionRow): Section => ({
   id: SectionId(row.id),
   name: row.name,
-  timeRange: SectionTimeRange.of(row.start, row.end),
+  time: row.time,
 });
 
 export type DailySectionRow = {
   id: string;
   section_id: string;
   date: string;
-  start: string;
-  end: string;
+  time: string;
 };
 
 export const toDailySection = (row: DailySectionRow): DailySection => ({
   id: DailySectionId(row.id),
   sectionId: SectionId(row.section_id),
   date: row.date,
-  timeRange: SectionTimeRange.of(row.start, row.end),
+  time: row.time,
 });
 
 export type RoutineRow = {

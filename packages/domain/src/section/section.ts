@@ -1,14 +1,13 @@
 import { SectionId } from "./section-id.js";
-import type { SectionTimeRange } from "./section-time-range.js";
 
 export type Section = Readonly<{
   id: SectionId;
   name: string;
-  timeRange: SectionTimeRange;
+  time: string; // "HH:MM"
 }>;
 
 export const Section = {
-  create: (input: { name: string; timeRange: SectionTimeRange }): Section => ({
+  create: (input: { name: string; time: string }): Section => ({
     id: SectionId(crypto.randomUUID()),
     ...input,
   }),

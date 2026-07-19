@@ -22,15 +22,15 @@ export const ensureDailySections = async (
       return db
         .prepare(
           // 並行リクエストが同時に生成を試みても片方が静かに勝つように OR IGNORE
-          "INSERT OR IGNORE INTO daily_sections (id, section_id, date, start, end) VALUES (?, ?, ?, ?, ?)",
+          "INSERT OR IGNORE INTO daily_sections (id, section_id, date, time) VALUES (?, ?, ?, ?)",
         )
-        .bind(id, s.id, date, s.start, s.end);
+        .bind(id, s.id, date, s.time);
     });
     await db.batch(inserts);
   }
 
   const { results } = await db
-    .prepare("SELECT * FROM daily_sections WHERE date = ? ORDER BY start")
+    .prepare("SELECT * FROM daily_sections WHERE date = ? ORDER BY time")
     .bind(date)
     .all<DailySectionRow>();
   return results;
