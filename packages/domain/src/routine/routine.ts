@@ -1,9 +1,11 @@
+import type { SectionId } from "../section/section-id.js";
 import type { Task } from "../task/task.js";
 import type { RoutineFrequency } from "./routine-frequency.js";
 import { RoutineId } from "./routine-id.js";
 
 export type Routine = Readonly<{
   id: RoutineId;
+  sectionId: SectionId;
   name: string;
   estimatedMinutes: number;
   scheduledStartTime: string; // "HH:MM"
@@ -12,6 +14,7 @@ export type Routine = Readonly<{
 
 export const Routine = {
   create: (input: {
+    sectionId: SectionId;
     name: string;
     estimatedMinutes: number;
     scheduledStartTime: string;
