@@ -8,10 +8,11 @@
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@task/domain": "workspace:*"
+    "@task/domain": "workspace:*",
+    "hono": "^4.12.31"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "latest",

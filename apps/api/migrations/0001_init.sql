@@ -18,6 +18,7 @@ CREATE INDEX idx_daily_sections_date ON daily_sections(date);
 
 CREATE TABLE routines (
   id TEXT PRIMARY KEY,
+  section_id TEXT NOT NULL REFERENCES sections(id),
   name TEXT NOT NULL,
   estimated_minutes INTEGER NOT NULL,
   scheduled_start_time TEXT NOT NULL,

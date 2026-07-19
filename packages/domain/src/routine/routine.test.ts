@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DailySectionId } from "../section/daily-section-id.js";
+import { SectionId } from "../section/section-id.js";
 import { Task } from "../task/task.js";
 import { Routine } from "./routine.js";
 import { RoutineFrequency } from "./routine-frequency.js";
@@ -41,6 +42,7 @@ test("equalsはdaily同士は常にtrue、weeklyは日付集合で比較する",
 
 test("Routine.equalsはidで比較する", () => {
   const a = Routine.create({
+    sectionId: SectionId("section-1"),
     name: "洗濯",
     estimatedMinutes: 15,
     scheduledStartTime: "07:00",
