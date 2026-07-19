@@ -144,3 +144,6 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Wrangler (Cloudflare Workers local dev state / D1 local DB)
+.wrangler/

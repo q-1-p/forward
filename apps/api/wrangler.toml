@@ -1,3 +1,9 @@
 name = "task-api"
 main = "src/index.ts"
 compatibility_date = "2026-07-19"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "task-db"
+database_id = "local-dev"
+migrations_dir = "migrations"
