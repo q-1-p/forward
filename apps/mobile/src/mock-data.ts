@@ -1,5 +1,7 @@
 import {
   DailySectionId,
+  Routine,
+  RoutineFrequency,
   SectionId,
   SectionTimeRange,
   type Section as SectionType,
@@ -90,5 +92,20 @@ export const initialTasks = [
     estimatedMinutes: 12,
     dailySectionId: night,
     order: 0,
+  }),
+];
+
+export const initialRoutines: readonly Routine[] = [
+  Routine.create({
+    name: "日次プランニング",
+    estimatedMinutes: 15,
+    scheduledStartTime: "07:00",
+    frequency: RoutineFrequency.daily(),
+  }),
+  Routine.create({
+    name: "ゴミ出し",
+    estimatedMinutes: 5,
+    scheduledStartTime: "08:00",
+    frequency: RoutineFrequency.weekly([1, 4]),
   }),
 ];
