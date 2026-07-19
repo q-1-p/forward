@@ -1,6 +1,6 @@
 import { useDroppable } from "@dnd-kit/core";
 import type { DailySection, Section, Task } from "@task/domain";
-import { TaskRow } from "./task-row";
+import { TaskRow } from "../task/task-row";
 
 export function SectionGroup({
   section,

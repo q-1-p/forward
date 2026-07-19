@@ -1,6 +1,6 @@
 import { type Routine, RoutineFrequency } from "@task/domain";
 import { type FormEvent, useState } from "react";
-import { DayOfWeekPicker } from "./day-of-week-picker";
+import { DayOfWeekPicker } from "../../base/day-of-week-picker";
 import "./routine-detail-sheet.css";
 
 export function RoutineDetailSheet({

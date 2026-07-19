@@ -1,9 +1,9 @@
 import { RoutineFrequency } from "@task/domain";
 import { type FormEvent, useState } from "react";
-import { DayOfWeekPicker } from "./day-of-week-picker";
-import "./add-routine-sheet.css";
+import { DayOfWeekPicker } from "../../base/day-of-week-picker";
+import "./routine-add-sheet.css";
 
-export function AddRoutineSheet({
+export function RoutineAddSheet({
   onSubmit,
   onClose,
 }: {
@@ -42,19 +42,19 @@ export function AddRoutineSheet({
   };
 
   return (
-    <div className="add-routine-sheet__overlay">
+    <div className="routine-add-sheet__overlay">
       <button
         type="button"
-        className="add-routine-sheet__backdrop"
+        className="routine-add-sheet__backdrop"
         onClick={onClose}
         aria-label="閉じる"
       />
-      <form className="add-routine-sheet" onSubmit={submit}>
-        <div className="add-routine-sheet__header">
+      <form className="routine-add-sheet" onSubmit={submit}>
+        <div className="routine-add-sheet__header">
           <span>ルーチンを追加</span>
           <button
             type="button"
-            className="add-routine-sheet__close"
+            className="routine-add-sheet__close"
             onClick={onClose}
             aria-label="閉じる"
           >
@@ -63,13 +63,13 @@ export function AddRoutineSheet({
         </div>
 
         <input
-          className="add-routine-sheet__title"
+          className="routine-add-sheet__title"
           value={name}
           onChange={(event) => setName(event.target.value)}
           placeholder="ルーチン名"
         />
 
-        <label className="add-routine-sheet__field">
+        <label className="routine-add-sheet__field">
           <span>見積(分)</span>
           <input
             type="number"
@@ -80,7 +80,7 @@ export function AddRoutineSheet({
           />
         </label>
 
-        <label className="add-routine-sheet__field">
+        <label className="routine-add-sheet__field">
           <span>開始予定時刻</span>
           <input
             type="time"
@@ -89,12 +89,12 @@ export function AddRoutineSheet({
           />
         </label>
 
-        <div className="add-routine-sheet__frequency-toggle">
+        <div className="routine-add-sheet__frequency-toggle">
           <button
             type="button"
             className={
               frequencyType === "daily"
-                ? "add-routine-sheet__frequency-toggle--active"
+                ? "routine-add-sheet__frequency-toggle--active"
                 : ""
             }
             onClick={() => setFrequencyType("daily")}
@@ -105,7 +105,7 @@ export function AddRoutineSheet({
             type="button"
             className={
               frequencyType === "weekly"
-                ? "add-routine-sheet__frequency-toggle--active"
+                ? "routine-add-sheet__frequency-toggle--active"
                 : ""
             }
             onClick={() => setFrequencyType("weekly")}
@@ -118,7 +118,7 @@ export function AddRoutineSheet({
           <>
             <DayOfWeekPicker value={selectedDays} onChange={setSelectedDays} />
             {selectedDays.length === 0 && (
-              <p className="add-routine-sheet__hint">
+              <p className="routine-add-sheet__hint">
                 曜日を1つ以上選択してください
               </p>
             )}
@@ -127,7 +127,7 @@ export function AddRoutineSheet({
 
         <button
           type="submit"
-          className="add-routine-sheet__submit"
+          className="routine-add-sheet__submit"
           disabled={!canSubmit}
         >
           追加

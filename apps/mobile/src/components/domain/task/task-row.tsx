@@ -1,7 +1,7 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import type { Task } from "@task/domain";
-import { formatMinutes, formatTime } from "../lib/format";
-import { statusOf } from "../lib/task-status";
+import { formatMinutes, formatTime } from "../../../lib/format";
+import { statusOf } from "../../../lib/task-status";
 import { TaskStatusIcon } from "./task-status-icon";
 
 export function TaskRow({

@@ -10,8 +10,8 @@ import {
 } from "@dnd-kit/core";
 import { Task } from "@task/domain";
 import { useState } from "react";
-import { SectionGroup } from "../components/section-group";
-import { TaskRow } from "../components/task-row";
+import { SectionGroup } from "../components/domain/section/section-group";
+import { TaskRow } from "../components/domain/task/task-row";
 import { formatDateLabel, formatTime } from "../lib/format";
 import { estimatedFinishAt } from "../lib/schedule";
 import { dailySections, sections } from "../mock-data";

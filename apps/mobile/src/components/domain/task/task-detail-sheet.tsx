@@ -1,7 +1,7 @@
 import { type DailySection, type Section, Task } from "@task/domain";
 import { type FormEvent, useState } from "react";
-import { formatMinutes, formatTime } from "../lib/format";
-import { statusOf } from "../lib/task-status";
+import { formatMinutes, formatTime } from "../../../lib/format";
+import { statusOf } from "../../../lib/task-status";
 import { TaskStatusIcon } from "./task-status-icon";
 import "./task-detail-sheet.css";
 

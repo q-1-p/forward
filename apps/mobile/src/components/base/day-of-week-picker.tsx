@@ -1,4 +1,4 @@
-import { DAY_LABELS } from "../lib/format";
+import { DAY_LABELS } from "../../lib/format";
 import "./day-of-week-picker.css";
 
 export function DayOfWeekPicker({

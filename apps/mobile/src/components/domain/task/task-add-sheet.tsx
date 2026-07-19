@@ -1,8 +1,8 @@
 import type { DailySection, Section } from "@task/domain";
 import { type FormEvent, useState } from "react";
-import "./add-task-sheet.css";
+import "./task-add-sheet.css";
 
-export function AddTaskSheet({
+export function TaskAddSheet({
   sections,
   dailySections,
   onSubmit,
@@ -30,19 +30,19 @@ export function AddTaskSheet({
   };
 
   return (
-    <div className="add-task-sheet__overlay">
+    <div className="task-add-sheet__overlay">
       <button
         type="button"
-        className="add-task-sheet__backdrop"
+        className="task-add-sheet__backdrop"
         onClick={onClose}
         aria-label="閉じる"
       />
-      <form className="add-task-sheet" onSubmit={submit}>
-        <div className="add-task-sheet__header">
+      <form className="task-add-sheet" onSubmit={submit}>
+        <div className="task-add-sheet__header">
           <span>タスクを追加</span>
           <button
             type="button"
-            className="add-task-sheet__close"
+            className="task-add-sheet__close"
             onClick={onClose}
             aria-label="閉じる"
           >
@@ -51,13 +51,13 @@ export function AddTaskSheet({
         </div>
 
         <input
-          className="add-task-sheet__title"
+          className="task-add-sheet__title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           placeholder="タスク名"
         />
 
-        <label className="add-task-sheet__field">
+        <label className="task-add-sheet__field">
           <span>セクション</span>
           <select
             value={dailySectionId}
@@ -78,7 +78,7 @@ export function AddTaskSheet({
           </select>
         </label>
 
-        <label className="add-task-sheet__field">
+        <label className="task-add-sheet__field">
           <span>見積(分)</span>
           <input
             type="number"
@@ -89,7 +89,7 @@ export function AddTaskSheet({
           />
         </label>
 
-        <button type="submit" className="add-task-sheet__submit">
+        <button type="submit" className="task-add-sheet__submit">
           追加
         </button>
       </form>

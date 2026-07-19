@@ -1,10 +1,10 @@
-.add-task-sheet__overlay {
+.task-add-sheet__overlay {
   position: fixed;
   inset: 0;
   z-index: 20;
 }
 
-.add-task-sheet__backdrop {
+.task-add-sheet__backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -15,7 +15,7 @@
   cursor: default;
 }
 
-.add-task-sheet {
+.task-add-sheet {
   position: absolute;
   left: 0;
   right: 0;
@@ -31,7 +31,7 @@
   gap: 12px;
 }
 
-.add-task-sheet__header {
+.task-add-sheet__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -39,7 +39,7 @@
   font-weight: 500;
 }
 
-.add-task-sheet__close {
+.task-add-sheet__close {
   border: none;
   background: transparent;
   font-size: 18px;
@@ -48,7 +48,7 @@
   line-height: 1;
 }
 
-.add-task-sheet__title {
+.task-add-sheet__title {
   width: 100%;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -58,7 +58,7 @@
   font-size: 15px;
 }
 
-.add-task-sheet__field {
+.task-add-sheet__field {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -66,8 +66,8 @@
   color: var(--text-secondary);
 }
 
-.add-task-sheet__field select,
-.add-task-sheet__field input {
+.task-add-sheet__field select,
+.task-add-sheet__field input {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 6px 8px;
@@ -75,7 +75,7 @@
   color: var(--text-primary);
 }
 
-.add-task-sheet__submit {
+.task-add-sheet__submit {
   border: none;
   border-radius: 8px;
   padding: 10px;

@@ -43,7 +43,7 @@ function PlusIcon() {
   );
 }
 
-export function Footer({
+export function SiteFooter({
   active,
   onChange,
   onAdd,

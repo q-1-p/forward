@@ -1,10 +1,10 @@
 import { useState } from "react";
 import "./app.css";
-import { AddRoutineSheet } from "./components/add-routine-sheet";
-import { AddTaskSheet } from "./components/add-task-sheet";
-import { type AppView, Footer } from "./components/footer";
-import { RoutineDetailSheet } from "./components/routine-detail-sheet";
-import { TaskDetailSheet } from "./components/task-detail-sheet";
+import { RoutineAddSheet } from "./components/domain/routine/routine-add-sheet";
+import { RoutineDetailSheet } from "./components/domain/routine/routine-detail-sheet";
+import { type AppView, SiteFooter } from "./components/domain/site/site-footer";
+import { TaskAddSheet } from "./components/domain/task/task-add-sheet";
+import { TaskDetailSheet } from "./components/domain/task/task-detail-sheet";
 import { useRoutines } from "./hooks/use-routines";
 import { useTasks } from "./hooks/use-tasks";
 import { dailySections, sections } from "./mock-data";
@@ -46,14 +46,14 @@ function App() {
         )}
       </div>
 
-      <Footer
+      <SiteFooter
         active={view}
         onChange={setView}
         onAdd={() => setIsAdding(true)}
       />
 
       {isAdding && view === "task" && (
-        <AddTaskSheet
+        <TaskAddSheet
           sections={sections}
           dailySections={dailySections}
           onSubmit={addTask}
@@ -62,7 +62,7 @@ function App() {
       )}
 
       {isAdding && view === "routine" && (
-        <AddRoutineSheet
+        <RoutineAddSheet
           onSubmit={addRoutine}
           onClose={() => setIsAdding(false)}
         />

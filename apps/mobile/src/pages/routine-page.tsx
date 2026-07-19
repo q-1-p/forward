@@ -1,5 +1,5 @@
 import type { Routine } from "@task/domain";
-import { RoutineRow } from "../components/routine-row";
+import { RoutineRow } from "../components/domain/routine/routine-row";
 import "./routine-page.css";
 
 export function RoutinePage({
