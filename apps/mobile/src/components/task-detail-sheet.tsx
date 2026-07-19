@@ -10,6 +10,7 @@ export function TaskDetailSheet({
   sections,
   dailySections,
   onSave,
+  onDelete,
   onClose,
 }: {
   task: Task;
@@ -20,6 +21,7 @@ export function TaskDetailSheet({
     estimatedMinutes: number;
     dailySectionId: DailySection["id"];
   }) => void;
+  onDelete: () => void;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(task.title);
@@ -40,6 +42,12 @@ export function TaskDetailSheet({
       estimatedMinutes: Number(estimatedMinutes) || 0,
       dailySectionId,
     });
+    onClose();
+  };
+
+  const handleDelete = () => {
+    if (!window.confirm("このタスクを削除しますか？")) return;
+    onDelete();
     onClose();
   };
 
@@ -110,6 +118,13 @@ export function TaskDetailSheet({
 
         <button type="submit" className="task-detail-sheet__submit">
           保存
+        </button>
+        <button
+          type="button"
+          className="task-detail-sheet__delete"
+          onClick={handleDelete}
+        >
+          削除
         </button>
       </form>
     </div>

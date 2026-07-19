@@ -12,8 +12,15 @@ function App() {
   const [view, setView] = useState<AppView>("task");
   const [isAdding, setIsAdding] = useState(false);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
-  const { tasks, startTask, finishTask, addTask, updateTaskDetails, moveTask } =
-    useTasks();
+  const {
+    tasks,
+    startTask,
+    finishTask,
+    addTask,
+    updateTaskDetails,
+    deleteTask,
+    moveTask,
+  } = useTasks();
 
   const openTask = tasks.find((t) => t.id === openTaskId);
 
@@ -54,6 +61,7 @@ function App() {
           sections={sections}
           dailySections={dailySections}
           onSave={(changes) => updateTaskDetails(openTask.id, changes)}
+          onDelete={() => deleteTask(openTask.id)}
           onClose={() => setOpenTaskId(null)}
         />
       )}

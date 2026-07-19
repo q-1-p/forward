@@ -37,6 +37,10 @@ export function useTasks() {
     ]);
   };
 
+  const deleteTask = (taskId: Task["id"]) => {
+    setTasks((prev) => prev.filter((t) => t.id !== taskId));
+  };
+
   const updateTaskDetails = (
     taskId: Task["id"],
     changes: Pick<Task, "title" | "estimatedMinutes" | "dailySectionId">,
@@ -76,6 +80,7 @@ export function useTasks() {
     finishTask,
     addTask,
     updateTaskDetails,
+    deleteTask,
     moveTask,
   };
 }
