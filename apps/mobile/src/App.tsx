@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./app.css";
+import "./App.css";
 import { RoutineAddSheet } from "./components/domain/routine/routine-add-sheet";
 import { RoutineDetailSheet } from "./components/domain/routine/routine-detail-sheet";
 import { type AppView, SiteFooter } from "./components/domain/site/site-footer";
