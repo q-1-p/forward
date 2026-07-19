@@ -62,6 +62,9 @@
     "packages/domain": {
       "name": "@task/domain",
       "version": "0.0.0",
+      "devDependencies": {
+        "@types/node": "^24.13.2",
+      },
     },
   },
   "packages": {
