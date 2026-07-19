@@ -1,9 +1,8 @@
 version: "0.2"
 ignorePaths:
   - .gitignore
-dictionaryDefinitions: []
-dictionaries: []
 words:
   - googlechrome
+  - interfacex
 ignoreWords: []
 import: []

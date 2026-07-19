@@ -1,3 +1,4 @@
+import { useDraggable, useDroppable } from "@dnd-kit/core";
 import type { Task } from "@task/domain";
 import { formatMinutes, formatTime } from "../lib/format";
 import { statusOf } from "../lib/task-status";
@@ -6,25 +7,66 @@ import { TaskStatusIcon } from "./task-status-icon";
 export function TaskRow({
   task,
   actualMinutes,
+  isDragging = false,
+  shiftDirection = null,
+  overlay = false,
   onStart,
   onFinish,
   onOpenDetail,
 }: {
   task: Task;
   actualMinutes: number | null;
+  isDragging?: boolean;
+  shiftDirection?: "up" | "down" | null;
+  overlay?: boolean;
   onStart: () => void;
   onFinish: () => void;
   onOpenDetail: () => void;
 }) {
   const status = statusOf(task);
+  const {
+    attributes,
+    listeners,
+    setNodeRef: setDragRef,
+  } = useDraggable({
+    id: task.id,
+  });
+  const { setNodeRef: setDropRef } = useDroppable({
+    id: task.id,
+    disabled: isDragging,
+  });
 
   const handleStatusClick = () => {
     if (status === "todo") onStart();
     if (status === "doing") onFinish();
   };
 
+  const className = [
+    "task-row",
+    `task-row--${status}`,
+    isDragging && "task-row--dragging",
+    shiftDirection !== null && `task-row--shift-${shiftDirection}`,
+    overlay && "task-row--overlay",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <div className={`task-row task-row--${status}`}>
+    // biome-ignore lint/a11y/noStaticElementInteractions: role/tabIndex/keyboard handlers come from dnd-kit's `attributes`/`listeners` spread below
+    <div
+      ref={
+        overlay
+          ? undefined
+          : (node) => {
+              setDragRef(node);
+              setDropRef(node);
+            }
+      }
+      className={className}
+      onContextMenu={overlay ? undefined : (e) => e.preventDefault()}
+      {...(overlay ? {} : attributes)}
+      {...(overlay ? {} : listeners)}
+    >
       <button
         type="button"
         className="task-row__status"

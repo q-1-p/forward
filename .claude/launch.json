@@ -5,7 +5,8 @@
       "name": "mobile",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "--cwd", "apps/mobile", "dev"],
-      "port": 5173
+      "port": 5173,
+      "autoPort": true
     },
     {
       "name": "desktop",

@@ -12,7 +12,7 @@ function App() {
   const [view, setView] = useState<AppView>("task");
   const [isAdding, setIsAdding] = useState(false);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
-  const { tasks, startTask, finishTask, addTask, updateTaskDetails } =
+  const { tasks, startTask, finishTask, addTask, updateTaskDetails, moveTask } =
     useTasks();
 
   const openTask = tasks.find((t) => t.id === openTaskId);
@@ -26,6 +26,7 @@ function App() {
             onStartTask={startTask}
             onFinishTask={finishTask}
             onOpenTask={setOpenTaskId}
+            onMoveTask={moveTask}
           />
         ) : (
           <RoutinePage />

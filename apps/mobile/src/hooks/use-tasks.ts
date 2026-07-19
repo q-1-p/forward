@@ -46,5 +46,36 @@ export function useTasks() {
     updateTask({ ...task, ...changes });
   };
 
-  return { tasks, startTask, finishTask, addTask, updateTaskDetails };
+  const moveTask = (
+    taskId: Task["id"],
+    toDailySectionId: DailySection["id"],
+    toIndex: number,
+  ) => {
+    setTasks((prev) => {
+      const moving = prev.find((t) => t.id === taskId);
+      if (moving === undefined) return prev;
+
+      const others = prev.filter(
+        (t) => t.id !== taskId && t.dailySectionId !== toDailySectionId,
+      );
+      const targetTasks = prev
+        .filter((t) => t.dailySectionId === toDailySectionId && t.id !== taskId)
+        .sort((a, b) => a.order - b.order);
+      targetTasks.splice(toIndex, 0, {
+        ...moving,
+        dailySectionId: toDailySectionId,
+      });
+
+      return [...others, ...targetTasks.map((t, order) => ({ ...t, order }))];
+    });
+  };
+
+  return {
+    tasks,
+    startTask,
+    finishTask,
+    addTask,
+    updateTaskDetails,
+    moveTask,
+  };
 }

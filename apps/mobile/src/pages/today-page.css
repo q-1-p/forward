@@ -44,6 +44,28 @@
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--surface-muted);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.task-row--dragging {
+  opacity: 0;
+}
+
+.task-row--shift-up {
+  transform: translateY(-108%);
+  transition: transform 150ms ease;
+}
+
+.task-row--shift-down {
+  transform: translateY(108%);
+  transition: transform 150ms ease;
+}
+
+.task-row--overlay {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  cursor: grabbing;
 }
 
 .task-row--doing {
