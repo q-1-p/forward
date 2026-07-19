@@ -21,7 +21,8 @@ export const ensureDailySections = async (
       const id = crypto.randomUUID();
       return db
         .prepare(
-          "INSERT INTO daily_sections (id, section_id, date, start, end) VALUES (?, ?, ?, ?, ?)",
+          // 並行リクエストが同時に生成を試みても片方が静かに勝つように OR IGNORE
+          "INSERT OR IGNORE INTO daily_sections (id, section_id, date, start, end) VALUES (?, ?, ?, ?, ?)",
         )
         .bind(id, s.id, date, s.start, s.end);
     });

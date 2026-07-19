@@ -1,9 +1,26 @@
 import { type DailySection, Task } from "@task/domain";
-import { useState } from "react";
-import { initialTasks } from "../mock-data";
+import { useCallback, useEffect, useState } from "react";
+import { api } from "../lib/api";
 
 export function useTasks() {
-  const [tasks, setTasks] = useState<readonly Task[]>(initialTasks);
+  const [tasks, setTasks] = useState<readonly Task[]>([]);
+
+  const refetch = useCallback(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    api.getTasks(today).then(setTasks).catch(console.error);
+  }, []);
+
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
+
+  // 楽観更新の裏でAPIを呼び、失敗したらサーバーの状態に戻す
+  const sync = (promise: Promise<unknown>) => {
+    promise.catch((error) => {
+      console.error(error);
+      refetch();
+    });
+  };
 
   const updateTask = (updated: Task) => {
     setTasks((prev) =>
@@ -15,12 +32,14 @@ export function useTasks() {
     const task = tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
     updateTask(Task.start(task, new Date().toISOString()));
+    sync(api.startTask(taskId));
   };
 
   const finishTask = (taskId: Task["id"]) => {
     const task = tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
     updateTask(Task.finish(task, new Date().toISOString()));
+    sync(api.finishTask(taskId));
   };
 
   const addTask = (
@@ -28,17 +47,15 @@ export function useTasks() {
     title: string,
     estimatedMinutes: number,
   ) => {
-    const order = tasks.filter(
-      (t) => t.dailySectionId === dailySectionId,
-    ).length;
-    setTasks((prev) => [
-      ...prev,
-      Task.create({ title, estimatedMinutes, dailySectionId, order }),
-    ]);
+    api
+      .createTask({ title, estimatedMinutes, dailySectionId })
+      .then((task) => setTasks((prev) => [...prev, task]))
+      .catch(console.error);
   };
 
   const deleteTask = (taskId: Task["id"]) => {
     setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    sync(api.deleteTask(taskId));
   };
 
   const updateTaskDetails = (
@@ -48,6 +65,7 @@ export function useTasks() {
     const task = tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
     updateTask({ ...task, ...changes });
+    sync(api.updateTask(taskId, changes));
   };
 
   const moveTask = (
@@ -55,23 +73,28 @@ export function useTasks() {
     toDailySectionId: DailySection["id"],
     toIndex: number,
   ) => {
-    setTasks((prev) => {
-      const moving = prev.find((t) => t.id === taskId);
-      if (moving === undefined) return prev;
+    const moving = tasks.find((t) => t.id === taskId);
+    if (moving === undefined) return;
 
-      const others = prev.filter(
-        (t) => t.id !== taskId && t.dailySectionId !== toDailySectionId,
-      );
-      const targetTasks = prev
-        .filter((t) => t.dailySectionId === toDailySectionId && t.id !== taskId)
-        .sort((a, b) => a.order - b.order);
-      targetTasks.splice(toIndex, 0, {
-        ...moving,
-        dailySectionId: toDailySectionId,
-      });
-
-      return [...others, ...targetTasks.map((t, order) => ({ ...t, order }))];
+    const others = tasks.filter(
+      (t) => t.id !== taskId && t.dailySectionId !== toDailySectionId,
+    );
+    const targetTasks = tasks
+      .filter((t) => t.dailySectionId === toDailySectionId && t.id !== taskId)
+      .sort((a, b) => a.order - b.order);
+    targetTasks.splice(toIndex, 0, {
+      ...moving,
+      dailySectionId: toDailySectionId,
     });
+    const reordered = targetTasks.map((t, order) => ({ ...t, order }));
+
+    setTasks([...others, ...reordered]);
+    sync(
+      api.reorderTasks(
+        toDailySectionId,
+        reordered.map((t) => t.id),
+      ),
+    );
   };
 
   return {

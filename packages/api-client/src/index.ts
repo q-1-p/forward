@@ -1,1 +1,106 @@
-export {};
+import type {
+  DailySection,
+  Routine,
+  RoutineFrequency,
+  Section,
+  Task,
+} from "@task/domain";
+
+export type RoutineInput = {
+  sectionId: Section["id"];
+  name: string;
+  estimatedMinutes: number;
+  scheduledStartTime: string;
+  frequency: RoutineFrequency;
+};
+
+export type ApiClient = ReturnType<typeof createApiClient>;
+
+export const createApiClient = (baseUrl: string) => {
+  const request = async <T>(
+    path: string,
+    init?: { method: string; body?: unknown },
+  ): Promise<T> => {
+    const res = await fetch(`${baseUrl}${path}`, {
+      method: init?.method,
+      headers:
+        init?.body === undefined
+          ? undefined
+          : { "Content-Type": "application/json" },
+      body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    });
+    if (!res.ok) {
+      throw new Error(`${init?.method ?? "GET"} ${path} failed: ${res.status}`);
+    }
+    return res.status === 204 ? (undefined as T) : res.json();
+  };
+
+  return {
+    getSections: () => request<Section[]>("/sections"),
+
+    getDailySections: (date: string) =>
+      request<DailySection[]>(`/daily-sections?date=${date}`),
+
+    reorderTasks: (
+      dailySectionId: DailySection["id"],
+      taskIds: readonly Task["id"][],
+    ) =>
+      request<void>(`/daily-sections/${dailySectionId}/tasks/reorder`, {
+        method: "PUT",
+        body: { taskIds },
+      }),
+
+    getTasks: (date: string) => request<Task[]>(`/tasks?date=${date}`),
+
+    createTask: (input: {
+      title: string;
+      estimatedMinutes: number;
+      dailySectionId: DailySection["id"];
+      order?: number;
+    }) => request<Task>("/tasks", { method: "POST", body: input }),
+
+    updateTask: (
+      taskId: Task["id"],
+      changes: Partial<{
+        title: string;
+        estimatedMinutes: number;
+        dailySectionId: DailySection["id"];
+        order: number;
+      }>,
+    ) => request<Task>(`/tasks/${taskId}`, { method: "PATCH", body: changes }),
+
+    startTask: (taskId: Task["id"]) =>
+      request<Task>(`/tasks/${taskId}/start`, { method: "POST" }),
+
+    finishTask: (
+      taskId: Task["id"],
+      body?: { finishedAt?: string; isIrregular?: boolean | null },
+    ) =>
+      request<Task>(`/tasks/${taskId}/finish`, {
+        method: "POST",
+        body: body ?? {},
+      }),
+
+    deleteTask: (taskId: Task["id"]) =>
+      request<void>(`/tasks/${taskId}`, { method: "DELETE" }),
+
+    getRoutines: () => request<Routine[]>("/routines"),
+
+    createRoutine: (input: RoutineInput) =>
+      request<Routine>("/routines", { method: "POST", body: input }),
+
+    updateRoutine: (routineId: Routine["id"], changes: Partial<RoutineInput>) =>
+      request<Routine>(`/routines/${routineId}`, {
+        method: "PATCH",
+        body: changes,
+      }),
+
+    deleteRoutine: (routineId: Routine["id"]) =>
+      request<void>(`/routines/${routineId}`, { method: "DELETE" }),
+
+    getRoutineStats: (routineId: Routine["id"]) =>
+      request<{ averageMinutes: number | null; irregularRate: number | null }>(
+        `/routines/${routineId}/stats`,
+      ),
+  };
+};

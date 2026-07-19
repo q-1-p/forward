@@ -7,7 +7,7 @@ import { TaskAddSheet } from "./components/domain/task/task-add-sheet";
 import { TaskDetailSheet } from "./components/domain/task/task-detail-sheet";
 import { useRoutines } from "./hooks/use-routines";
 import { useTasks } from "./hooks/use-tasks";
-import { dailySections, sections } from "./mock-data";
+import { useTodaySections } from "./hooks/use-today-sections";
 import { RoutinePage } from "./pages/routine-page";
 import { TodayPage } from "./pages/today-page";
 
@@ -16,6 +16,7 @@ function App() {
   const [isAdding, setIsAdding] = useState(false);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [openRoutineId, setOpenRoutineId] = useState<string | null>(null);
+  const { sections, dailySections } = useTodaySections();
   const {
     tasks,
     startTask,
@@ -25,7 +26,8 @@ function App() {
     deleteTask,
     moveTask,
   } = useTasks();
-  const { routines, addRoutine, updateRoutine, deleteRoutine } = useRoutines();
+  const { routines, addRoutine, updateRoutine, deleteRoutine } =
+    useRoutines(sections);
 
   const openTask = tasks.find((t) => t.id === openTaskId);
   const openRoutine = routines.find((r) => r.id === openRoutineId);
@@ -35,6 +37,8 @@ function App() {
       <div className="app__content">
         {view === "task" ? (
           <TodayPage
+            sections={sections}
+            dailySections={dailySections}
             tasks={tasks}
             onStartTask={startTask}
             onFinishTask={finishTask}

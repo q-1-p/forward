@@ -8,24 +8,27 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { Task } from "@task/domain";
+import { type DailySection, type Section, Task } from "@task/domain";
 import { useState } from "react";
 import { SectionGroup } from "../components/domain/section/section-group";
 import { TaskRow } from "../components/domain/task/task-row";
 import { formatDateLabel, formatTime } from "../lib/format";
 import { estimatedFinishAt } from "../lib/schedule";
-import { dailySections, sections } from "../mock-data";
 import "./today-page.css";
 
 type DragShift = { overId: Task["id"]; direction: "up" | "down" } | null;
 
 export function TodayPage({
+  sections,
+  dailySections,
   tasks,
   onStartTask,
   onFinishTask,
   onOpenTask,
   onMoveTask,
 }: {
+  sections: readonly Section[];
+  dailySections: readonly DailySection[];
   tasks: readonly Task[];
   onStartTask: (taskId: Task["id"]) => void;
   onFinishTask: (taskId: Task["id"]) => void;
