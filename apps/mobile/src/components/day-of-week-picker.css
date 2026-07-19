@@ -1,0 +1,21 @@
+.day-of-week-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.day-of-week-picker__day {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 0;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.day-of-week-picker__day--active {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
