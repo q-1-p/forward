@@ -1,3 +1,5 @@
+import type { RoutineFrequency } from "@task/domain";
+
 export function formatTime(iso: string | null): string {
   if (iso === null) return "--:--";
   return new Date(iso).toLocaleTimeString("ja-JP", {
@@ -18,4 +20,11 @@ export function formatDateLabel(date: Date): string {
     day: "numeric",
     weekday: "short",
   }).format(date);
+}
+
+export const DAY_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
+
+export function formatFrequency(frequency: RoutineFrequency): string {
+  if (frequency.type === "daily") return "毎日";
+  return frequency.daysOfWeek.map((day) => DAY_LABELS[day]).join("・");
 }
