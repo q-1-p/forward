@@ -46,11 +46,11 @@ function PlusIcon() {
 export function Footer({
   active,
   onChange,
-  onAddTask,
+  onAdd,
 }: {
   active: AppView;
   onChange: (view: AppView) => void;
-  onAddTask: () => void;
+  onAdd: () => void;
 }) {
   return (
     <footer className="app-footer">
@@ -63,16 +63,14 @@ export function Footer({
         <span>Task</span>
       </button>
 
-      {active === "task" && (
-        <button
-          type="button"
-          className="app-footer__fab"
-          onClick={onAddTask}
-          aria-label="タスクを追加"
-        >
-          <PlusIcon />
-        </button>
-      )}
+      <button
+        type="button"
+        className="app-footer__fab"
+        onClick={onAdd}
+        aria-label={active === "task" ? "タスクを追加" : "ルーチンを追加"}
+      >
+        <PlusIcon />
+      </button>
 
       <button
         type="button"
