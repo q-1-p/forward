@@ -24,6 +24,7 @@
       "name": "@task/desktop",
       "version": "0.0.0",
       "dependencies": {
+        "@task/domain": "workspace:*",
         "react": "^19.2.7",
         "react-dom": "^19.2.7",
       },
@@ -40,6 +41,7 @@
       "name": "@task/mobile",
       "version": "0.0.0",
       "dependencies": {
+        "@task/domain": "workspace:*",
         "react": "^19.2.7",
         "react-dom": "^19.2.7",
       },

@@ -1,0 +1,11 @@
+.routine-page {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 64px 16px;
+  text-align: center;
+}
+
+.routine-page__empty {
+  color: var(--text-muted);
+  font-size: 14px;
+}
