@@ -16,6 +16,7 @@ import { useTasks } from "./hooks/use-tasks";
 import { useTodaySections } from "./hooks/use-today-sections";
 import { api } from "./lib/api";
 import { getToken, setToken } from "./lib/auth";
+import { todayString } from "./lib/format";
 import { LoginPage } from "./pages/login-page";
 import { RoutinePage } from "./pages/routine-page";
 import { SectionPage } from "./pages/section-page";
@@ -41,6 +42,7 @@ function App() {
 
 function Main() {
   const [view, setView] = useState<AppView>("task");
+  const [date, setDate] = useState(todayString);
   const [isAdding, setIsAdding] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
@@ -48,7 +50,7 @@ function Main() {
   const [openSectionId, setOpenSectionId] = useState<string | null>(null);
   const [finishingTaskId, setFinishingTaskId] = useState<string | null>(null);
   const { sections, addSection, updateSection, deleteSection } = useSections();
-  const { dailySections } = useTodaySections();
+  const { dailySections } = useTodaySections(date);
   const {
     tasks,
     startTask,
@@ -57,7 +59,7 @@ function Main() {
     updateTaskDetails,
     deleteTask,
     moveTask,
-  } = useTasks();
+  } = useTasks(date);
   const { routines, addRoutine, updateRoutine, deleteRoutine } =
     useRoutines(sections);
 
@@ -83,6 +85,8 @@ function Main() {
       <div className="app__content">
         {view === "task" ? (
           <TodayPage
+            date={date}
+            onChangeDate={setDate}
             sections={sections}
             dailySections={dailySections}
             tasks={tasks}

@@ -8,10 +8,43 @@
   margin: 8px 0 20px;
 }
 
+.today-page__date-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 4px;
+}
+
 .today-page__date {
   font-size: 18px;
   font-weight: 500;
-  margin: 0 0 4px;
+  margin: 0 auto 0 0;
+}
+
+.today-page__date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0;
+}
+
+/* アイコンタップでOSのカレンダーを開くため、透明なdate inputを重ねる */
+.today-page__date-picker {
+  position: relative;
+}
+
+.today-page__date-picker input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .today-page__finish {

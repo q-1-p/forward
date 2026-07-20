@@ -13,13 +13,59 @@ import { type DailySection, type Section, Task } from "@task/domain";
 import { useState } from "react";
 import { SectionGroup } from "../components/domain/section/section-group";
 import { TaskRow } from "../components/domain/task/task-row";
-import { formatDateLabel, formatTime } from "../lib/format";
+import {
+  addDays,
+  formatDateLabel,
+  formatTime,
+  parseDateString,
+} from "../lib/format";
 import { estimatedFinishAt } from "../lib/schedule";
 import "./today-page.css";
 
 type DragShift = { overId: Task["id"]; direction: "up" | "down" } | null;
 
+function ChevronIcon({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path
+        d={direction === "left" ? "M14 6l-6 6 6 6" : "M10 6l6 6-6 6"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <rect
+        x="4"
+        y="6"
+        width="16"
+        height="14"
+        rx="2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <path
+        d="M4 10h16M8 4v4M16 4v4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function TodayPage({
+  date,
+  onChangeDate,
   sections,
   dailySections,
   tasks,
@@ -28,6 +74,8 @@ export function TodayPage({
   onOpenTask,
   onMoveTask,
 }: {
+  date: string;
+  onChangeDate: (date: string) => void;
   sections: readonly Section[];
   dailySections: readonly DailySection[];
   tasks: readonly Task[];
@@ -134,7 +182,38 @@ export function TodayPage({
     >
       <main className="today-page">
         <header className="today-page__header">
-          <p className="today-page__date">{formatDateLabel(new Date())}</p>
+          <div className="today-page__date-row">
+            <p className="today-page__date">
+              {formatDateLabel(parseDateString(date))}
+            </p>
+            <button
+              type="button"
+              className="today-page__date-nav"
+              aria-label="前日"
+              onClick={() => onChangeDate(addDays(date, -1))}
+            >
+              <ChevronIcon direction="left" />
+            </button>
+            <button
+              type="button"
+              className="today-page__date-nav"
+              aria-label="翌日"
+              onClick={() => onChangeDate(addDays(date, 1))}
+            >
+              <ChevronIcon direction="right" />
+            </button>
+            <label className="today-page__date-nav today-page__date-picker">
+              <CalendarIcon />
+              <input
+                type="date"
+                value={date}
+                aria-label="日付を選択"
+                onChange={(e) => {
+                  if (e.target.value !== "") onChangeDate(e.target.value);
+                }}
+              />
+            </label>
+          </div>
           <p className="today-page__finish">
             終了予定{" "}
             {formatTime(estimatedFinishAt(tasks, new Date()).toISOString())}

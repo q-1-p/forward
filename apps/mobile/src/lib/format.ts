@@ -22,12 +22,27 @@ export function formatDateLabel(date: Date): string {
   }).format(date);
 }
 
-// 端末のローカルタイムゾーンでの今日の日付（YYYY-MM-DD）。
+// 端末のローカルタイムゾーンでの日付（YYYY-MM-DD）。
 // toISOString()はUTC日付になり、JSTの深夜〜午前9時に前日を返すため使わない。
-export function todayString(): string {
-  const d = new Date();
+function toDateString(d: Date): string {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export function todayString(): string {
+  return toDateString(new Date());
+}
+
+// "YYYY-MM-DD"をローカルタイムゾーンのDateとして解釈する。
+// new Date("YYYY-MM-DD")はUTC解釈になるため使わない。
+export function parseDateString(dateStr: string): Date {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function addDays(dateStr: string, days: number): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return toDateString(new Date(y, m - 1, d + days));
 }
 
 export const DAY_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
