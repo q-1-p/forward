@@ -1,3 +1,4 @@
+import type { Task } from "@task/domain";
 import { useState } from "react";
 import "./App.css";
 import { RoutineAddSheet } from "./components/domain/routine/routine-add-sheet";
@@ -6,6 +7,7 @@ import { SectionEditSheet } from "./components/domain/section/section-edit-sheet
 import { type AppView, SiteFooter } from "./components/domain/site/site-footer";
 import { TaskAddSheet } from "./components/domain/task/task-add-sheet";
 import { TaskDetailSheet } from "./components/domain/task/task-detail-sheet";
+import { TaskFinishSheet } from "./components/domain/task/task-finish-sheet";
 import { useRoutines } from "./hooks/use-routines";
 import { useSections } from "./hooks/use-sections";
 import { useTasks } from "./hooks/use-tasks";
@@ -41,6 +43,7 @@ function Main() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [openRoutineId, setOpenRoutineId] = useState<string | null>(null);
   const [openSectionId, setOpenSectionId] = useState<string | null>(null);
+  const [finishingTaskId, setFinishingTaskId] = useState<string | null>(null);
   const { sections, addSection, updateSection, deleteSection } = useSections();
   const { dailySections } = useTodaySections();
   const {
@@ -58,6 +61,18 @@ function Main() {
   const openTask = tasks.find((t) => t.id === openTaskId);
   const openRoutine = routines.find((r) => r.id === openRoutineId);
   const openSection = sections.find((s) => s.id === openSectionId);
+  const finishingTask = tasks.find((t) => t.id === finishingTaskId);
+
+  // ルーチンタスクは完了時に「通常通り／イレギュラー」を選ばせる
+  const requestFinishTask = (taskId: Task["id"]) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (task === undefined) return;
+    if (task.routineId === null) {
+      finishTask(taskId);
+    } else {
+      setFinishingTaskId(taskId);
+    }
+  };
 
   return (
     <div className="app">
@@ -68,7 +83,7 @@ function Main() {
             dailySections={dailySections}
             tasks={tasks}
             onStartTask={startTask}
-            onFinishTask={finishTask}
+            onFinishTask={requestFinishTask}
             onOpenTask={setOpenTaskId}
             onMoveTask={moveTask}
           />
@@ -105,6 +120,14 @@ function Main() {
         <SectionEditSheet
           onSave={addSection}
           onClose={() => setIsAdding(false)}
+        />
+      )}
+
+      {finishingTask !== undefined && (
+        <TaskFinishSheet
+          taskTitle={finishingTask.title}
+          onFinish={(isIrregular) => finishTask(finishingTask.id, isIrregular)}
+          onClose={() => setFinishingTaskId(null)}
         />
       )}
 

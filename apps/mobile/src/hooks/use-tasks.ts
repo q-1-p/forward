@@ -35,11 +35,14 @@ export function useTasks() {
     sync(api.startTask(taskId));
   };
 
-  const finishTask = (taskId: Task["id"]) => {
+  const finishTask = (
+    taskId: Task["id"],
+    isIrregular: boolean | null = null,
+  ) => {
     const task = tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
-    updateTask(Task.finish(task, new Date().toISOString()));
-    sync(api.finishTask(taskId));
+    updateTask(Task.finish(task, new Date().toISOString(), isIrregular));
+    sync(api.finishTask(taskId, { isIrregular }));
   };
 
   const addTask = (
