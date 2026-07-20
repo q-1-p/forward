@@ -4,7 +4,6 @@ import {
   type DragOverEvent,
   DragOverlay,
   type DragStartEvent,
-  type Modifier,
   PointerSensor,
   useSensor,
   useSensors,
@@ -42,11 +41,6 @@ export function TodayPage({
 }) {
   const [activeTask, setActiveTask] = useState<Task | null>(null);
   const [shift, setShift] = useState<DragShift>(null);
-
-  const restrictToVerticalAxis: Modifier = ({ transform }) => ({
-    ...transform,
-    x: 0,
-  });
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -123,7 +117,6 @@ export function TodayPage({
   return (
     <DndContext
       sensors={sensors}
-      modifiers={[restrictToVerticalAxis]}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
@@ -160,7 +153,7 @@ export function TodayPage({
           );
         })}
       </main>
-      <DragOverlay modifiers={[restrictToVerticalAxis]}>
+      <DragOverlay>
         {activeTask !== null && (
           <TaskRow
             task={activeTask}
