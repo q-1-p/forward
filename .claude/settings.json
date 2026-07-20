@@ -1,15 +1,40 @@
 {
   "enabledPlugins": {
+    "cloudflare@cloudflare": true,
     "modern-web-guidance@googlechrome": true,
     "ponytail@ponytail": true,
     "superpowers@claude-plugins-official": true,
     "genshijin@genshijin": true
   },
   "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "cloudflare": {
+      "source": {
+        "source": "github",
+        "repo": "cloudflare/skills"
+      }
+    },
     "genshijin": {
       "source": {
         "source": "github",
         "repo": "interfacex-co-jp/genshijin"
+      }
+    },
+    "googlechrome": {
+      "source": {
+        "source": "github",
+        "repo": "GoogleChrome/modern-web-guidance"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
       }
     }
   },

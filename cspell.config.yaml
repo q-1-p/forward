@@ -1,5 +1,7 @@
 version: "0.2"
 ignorePaths:
+  - .claude/settings.json
+  - .claude/settings.local.json
   - .gitignore
 words:
   - googlechrome
