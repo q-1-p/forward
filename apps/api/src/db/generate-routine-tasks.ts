@@ -31,12 +31,21 @@ export const generateRoutineTasks = async (
 
   const placeholders = dailySectionIds.map(() => "?").join(",");
   const { results: existingTasks } = await db
-    .prepare(
-      `SELECT * FROM tasks WHERE daily_section_id IN (${placeholders}) AND routine_id IS NOT NULL`,
-    )
+    .prepare(`SELECT * FROM tasks WHERE daily_section_id IN (${placeholders})`)
     .bind(...dailySectionIds)
     .all<TaskRow>();
-  const generatedRoutineIds = new Set(existingTasks.map((t) => t.routine_id));
+  const generatedRoutineIds = new Set(
+    existingTasks.filter((t) => t.routine_id !== null).map((t) => t.routine_id),
+  );
+
+  // 手動タスク含む既存タスクの末尾に積む。同一セクション内の連続生成でも重複しないよう逐次加算。
+  const nextOrders = new Map<string, number>();
+  for (const t of existingTasks) {
+    nextOrders.set(
+      t.daily_section_id,
+      Math.max(nextOrders.get(t.daily_section_id) ?? 0, t.order + 1),
+    );
+  }
 
   const inserts = [];
   for (const routine of dueRoutines) {
@@ -46,9 +55,8 @@ export const generateRoutineTasks = async (
     );
     if (dailySection === undefined) continue;
 
-    const maxOrder = existingTasks
-      .filter((t) => t.daily_section_id === dailySection.id)
-      .reduce((max, t) => Math.max(max, t.order), -1);
+    const order = nextOrders.get(dailySection.id) ?? 0;
+    nextOrders.set(dailySection.id, order + 1);
 
     inserts.push(
       db
@@ -59,7 +67,7 @@ export const generateRoutineTasks = async (
           crypto.randomUUID(),
           routine.id,
           dailySection.id,
-          maxOrder + 1,
+          order,
           routine.name,
           routine.estimated_minutes,
         ),
