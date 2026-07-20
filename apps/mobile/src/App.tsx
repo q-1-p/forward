@@ -5,6 +5,8 @@ import { RoutineAddSheet } from "./components/domain/routine/routine-add-sheet";
 import { RoutineDetailSheet } from "./components/domain/routine/routine-detail-sheet";
 import { SectionEditSheet } from "./components/domain/section/section-edit-sheet";
 import { type AppView, SiteFooter } from "./components/domain/site/site-footer";
+import { SiteHeader } from "./components/domain/site/site-header";
+import { SiteMenuSheet } from "./components/domain/site/site-menu-sheet";
 import { TaskAddSheet } from "./components/domain/task/task-add-sheet";
 import { TaskDetailSheet } from "./components/domain/task/task-detail-sheet";
 import { TaskFinishSheet } from "./components/domain/task/task-finish-sheet";
@@ -40,6 +42,7 @@ function App() {
 function Main() {
   const [view, setView] = useState<AppView>("task");
   const [isAdding, setIsAdding] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [openRoutineId, setOpenRoutineId] = useState<string | null>(null);
   const [openSectionId, setOpenSectionId] = useState<string | null>(null);
@@ -76,6 +79,7 @@ function Main() {
 
   return (
     <div className="app">
+      <SiteHeader view={view} onOpenMenu={() => setIsMenuOpen(true)} />
       <div className="app__content">
         {view === "task" ? (
           <TodayPage
@@ -99,6 +103,13 @@ function Main() {
         onChange={setView}
         onAdd={() => setIsAdding(true)}
       />
+
+      {isMenuOpen && (
+        <SiteMenuSheet
+          onSelect={setView}
+          onClose={() => setIsMenuOpen(false)}
+        />
+      )}
 
       {isAdding && view === "task" && (
         <TaskAddSheet

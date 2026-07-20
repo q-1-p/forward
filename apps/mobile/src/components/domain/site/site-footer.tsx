@@ -29,28 +29,6 @@ function RoutineIcon() {
   );
 }
 
-function SectionIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <circle
-        cx="12"
-        cy="12"
-        r="9"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path
-        d="M12 7v5l3 3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 function PlusIcon() {
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -107,15 +85,6 @@ export function SiteFooter({
       >
         <RoutineIcon />
         <span>Routine</span>
-      </button>
-
-      <button
-        type="button"
-        className={`app-footer__tab${active === "section" ? " app-footer__tab--active" : ""}`}
-        onClick={() => onChange("section")}
-      >
-        <SectionIcon />
-        <span>Section</span>
       </button>
     </footer>
   );
