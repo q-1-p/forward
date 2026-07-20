@@ -54,6 +54,21 @@ export const createApiClient = (
 
     getSections: () => request<Section[]>("/sections"),
 
+    createSection: (input: { name: string; time: string }) =>
+      request<Section>("/sections", { method: "POST", body: input }),
+
+    updateSection: (
+      sectionId: Section["id"],
+      changes: Partial<{ name: string; time: string }>,
+    ) =>
+      request<Section>(`/sections/${sectionId}`, {
+        method: "PATCH",
+        body: changes,
+      }),
+
+    deleteSection: (sectionId: Section["id"]) =>
+      request<void>(`/sections/${sectionId}`, { method: "DELETE" }),
+
     getDailySections: (date: string) =>
       request<DailySection[]>(`/daily-sections?date=${date}`),
 

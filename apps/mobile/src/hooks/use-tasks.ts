@@ -1,13 +1,13 @@
 import { type DailySection, Task } from "@task/domain";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { todayString } from "../lib/format";
 
 export function useTasks() {
   const [tasks, setTasks] = useState<readonly Task[]>([]);
 
   const refetch = useCallback(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    api.getTasks(today).then(setTasks).catch(console.error);
+    api.getTasks(todayString()).then(setTasks).catch(console.error);
   }, []);
 
   useEffect(() => {

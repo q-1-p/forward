@@ -2,16 +2,19 @@ import { useState } from "react";
 import "./App.css";
 import { RoutineAddSheet } from "./components/domain/routine/routine-add-sheet";
 import { RoutineDetailSheet } from "./components/domain/routine/routine-detail-sheet";
+import { SectionEditSheet } from "./components/domain/section/section-edit-sheet";
 import { type AppView, SiteFooter } from "./components/domain/site/site-footer";
 import { TaskAddSheet } from "./components/domain/task/task-add-sheet";
 import { TaskDetailSheet } from "./components/domain/task/task-detail-sheet";
 import { useRoutines } from "./hooks/use-routines";
+import { useSections } from "./hooks/use-sections";
 import { useTasks } from "./hooks/use-tasks";
 import { useTodaySections } from "./hooks/use-today-sections";
 import { api } from "./lib/api";
 import { getToken, setToken } from "./lib/auth";
 import { LoginPage } from "./pages/login-page";
 import { RoutinePage } from "./pages/routine-page";
+import { SectionPage } from "./pages/section-page";
 import { TodayPage } from "./pages/today-page";
 
 function App() {
@@ -37,7 +40,9 @@ function Main() {
   const [isAdding, setIsAdding] = useState(false);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [openRoutineId, setOpenRoutineId] = useState<string | null>(null);
-  const { sections, dailySections } = useTodaySections();
+  const [openSectionId, setOpenSectionId] = useState<string | null>(null);
+  const { sections, addSection, updateSection, deleteSection } = useSections();
+  const { dailySections } = useTodaySections();
   const {
     tasks,
     startTask,
@@ -52,6 +57,7 @@ function Main() {
 
   const openTask = tasks.find((t) => t.id === openTaskId);
   const openRoutine = routines.find((r) => r.id === openRoutineId);
+  const openSection = sections.find((s) => s.id === openSectionId);
 
   return (
     <div className="app">
@@ -66,8 +72,10 @@ function Main() {
             onOpenTask={setOpenTaskId}
             onMoveTask={moveTask}
           />
-        ) : (
+        ) : view === "routine" ? (
           <RoutinePage routines={routines} onOpenRoutine={setOpenRoutineId} />
+        ) : (
+          <SectionPage sections={sections} onOpenSection={setOpenSectionId} />
         )}
       </div>
 
@@ -90,6 +98,22 @@ function Main() {
         <RoutineAddSheet
           onSubmit={addRoutine}
           onClose={() => setIsAdding(false)}
+        />
+      )}
+
+      {isAdding && view === "section" && (
+        <SectionEditSheet
+          onSave={addSection}
+          onClose={() => setIsAdding(false)}
+        />
+      )}
+
+      {openSection !== undefined && (
+        <SectionEditSheet
+          section={openSection}
+          onSave={(changes) => updateSection(openSection.id, changes)}
+          onDelete={() => deleteSection(openSection.id)}
+          onClose={() => setOpenSectionId(null)}
         />
       )}
 

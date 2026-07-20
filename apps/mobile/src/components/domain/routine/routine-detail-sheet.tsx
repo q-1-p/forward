@@ -1,7 +1,14 @@
 import { type Routine, RoutineFrequency } from "@task/domain";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
+import { api } from "../../../lib/api";
+import { formatMinutes } from "../../../lib/format";
 import { DayOfWeekPicker } from "../../base/day-of-week-picker";
 import "./routine-detail-sheet.css";
+
+type RoutineStats = {
+  averageMinutes: number | null;
+  irregularRate: number | null;
+};
 
 export function RoutineDetailSheet({
   routine,
@@ -34,6 +41,11 @@ export function RoutineDetailSheet({
       ? [...routine.frequency.daysOfWeek]
       : [],
   );
+  const [stats, setStats] = useState<RoutineStats | null>(null);
+
+  useEffect(() => {
+    api.getRoutineStats(routine.id).then(setStats).catch(console.error);
+  }, [routine.id]);
 
   const canSubmit = frequencyType === "daily" || selectedDays.length > 0;
 
@@ -83,6 +95,16 @@ export function RoutineDetailSheet({
           >
             ×
           </button>
+        </div>
+
+        <div className="routine-detail-sheet__stats">
+          <span>平均実績 {formatMinutes(stats?.averageMinutes ?? null)}</span>
+          <span>
+            イレギュラー率{" "}
+            {stats?.irregularRate == null
+              ? "--"
+              : `${Math.round(stats.irregularRate * 100)}%`}
+          </span>
         </div>
 
         <label className="routine-detail-sheet__field">

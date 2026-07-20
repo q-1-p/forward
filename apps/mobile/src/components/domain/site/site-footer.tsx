@@ -1,4 +1,4 @@
-export type AppView = "task" | "routine";
+export type AppView = "task" | "routine" | "section";
 
 function ListIcon() {
   return (
@@ -24,6 +24,28 @@ function RoutineIcon() {
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function SectionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <path
+        d="M12 7v5l3 3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
       />
     </svg>
   );
@@ -67,7 +89,13 @@ export function SiteFooter({
         type="button"
         className="app-footer__fab"
         onClick={onAdd}
-        aria-label={active === "task" ? "タスクを追加" : "ルーチンを追加"}
+        aria-label={
+          active === "task"
+            ? "タスクを追加"
+            : active === "routine"
+              ? "ルーチンを追加"
+              : "セクションを追加"
+        }
       >
         <PlusIcon />
       </button>
@@ -79,6 +107,15 @@ export function SiteFooter({
       >
         <RoutineIcon />
         <span>Routine</span>
+      </button>
+
+      <button
+        type="button"
+        className={`app-footer__tab${active === "section" ? " app-footer__tab--active" : ""}`}
+        onClick={() => onChange("section")}
+      >
+        <SectionIcon />
+        <span>Section</span>
       </button>
     </footer>
   );

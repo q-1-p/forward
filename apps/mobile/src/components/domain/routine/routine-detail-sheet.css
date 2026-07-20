@@ -57,6 +57,13 @@
   line-height: 1;
 }
 
+.routine-detail-sheet__stats {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 .routine-detail-sheet__field {
   display: flex;
   align-items: center;
