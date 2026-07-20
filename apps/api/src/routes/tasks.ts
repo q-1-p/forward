@@ -132,6 +132,21 @@ tasks.post("/:id/finish", async (c) => {
   )
     .bind(finishedAt, isIrregular === null ? null : isIrregular ? 1 : 0, id)
     .run();
+
+  // ルーチンの見積もりを、イレギュラー除外した完了実績の平均時間に追随させる
+  if (row.routine_id !== null) {
+    await c.env.DB.prepare(
+      `UPDATE routines SET estimated_minutes = COALESCE((
+         SELECT MAX(1, CAST(ROUND(AVG((julianday(finished_at) - julianday(started_at)) * 1440)) AS INTEGER))
+         FROM tasks
+         WHERE routine_id = ? AND started_at IS NOT NULL AND finished_at IS NOT NULL
+           AND (is_irregular IS NULL OR is_irregular = 0)
+       ), estimated_minutes) WHERE id = ?`,
+    )
+      .bind(row.routine_id, row.routine_id)
+      .run();
+  }
+
   return c.json(
     toTask({
       ...row,
