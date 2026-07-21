@@ -170,3 +170,19 @@
 .task-row--doing .task-row__meta {
   color: var(--accent);
 }
+
+.task-row__handle {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: grab;
+  padding: 0;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
