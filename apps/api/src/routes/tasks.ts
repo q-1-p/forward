@@ -48,6 +48,21 @@ tasks.post("/", async (c) => {
   );
 });
 
+// ルーチンの見積もりを、イレギュラー除外した完了実績の平均時間に追随させる
+const recalcRoutineEstimate = async (db: D1Database, routineId: string) => {
+  await db
+    .prepare(
+      `UPDATE routines SET estimated_minutes = COALESCE((
+         SELECT MAX(1, CAST(ROUND(AVG((julianday(finished_at) - julianday(started_at)) * 1440)) AS INTEGER))
+         FROM tasks
+         WHERE routine_id = ? AND started_at IS NOT NULL AND finished_at IS NOT NULL
+           AND (is_irregular IS NULL OR is_irregular = 0)
+       ), estimated_minutes) WHERE id = ?`,
+    )
+    .bind(routineId, routineId)
+    .run();
+};
+
 const nextOrder = async (
   db: D1Database,
   dailySectionId: string,
@@ -66,6 +81,7 @@ type UpdateTaskBody = Partial<{
   estimatedMinutes: number;
   dailySectionId: string;
   order: number;
+  isIrregular: boolean | null;
 }>;
 
 tasks.patch("/:id", async (c) => {
@@ -82,18 +98,32 @@ tasks.patch("/:id", async (c) => {
     estimated_minutes: body.estimatedMinutes ?? row.estimated_minutes,
     daily_section_id: body.dailySectionId ?? row.daily_section_id,
     order: body.order ?? row.order,
+    is_irregular:
+      body.isIrregular !== undefined
+        ? body.isIrregular === null
+          ? null
+          : body.isIrregular
+            ? 1
+            : 0
+        : row.is_irregular,
   };
   await c.env.DB.prepare(
-    'UPDATE tasks SET title = ?, estimated_minutes = ?, daily_section_id = ?, "order" = ? WHERE id = ?',
+    'UPDATE tasks SET title = ?, estimated_minutes = ?, daily_section_id = ?, "order" = ?, is_irregular = ? WHERE id = ?',
   )
     .bind(
       updated.title,
       updated.estimated_minutes,
       updated.daily_section_id,
       updated.order,
+      updated.is_irregular,
       updated.id,
     )
     .run();
+
+  if (body.isIrregular !== undefined && row.routine_id !== null) {
+    await recalcRoutineEstimate(c.env.DB, row.routine_id);
+  }
+
   return c.json(toTask(updated));
 });
 
@@ -133,18 +163,8 @@ tasks.post("/:id/finish", async (c) => {
     .bind(finishedAt, isIrregular === null ? null : isIrregular ? 1 : 0, id)
     .run();
 
-  // ルーチンの見積もりを、イレギュラー除外した完了実績の平均時間に追随させる
   if (row.routine_id !== null) {
-    await c.env.DB.prepare(
-      `UPDATE routines SET estimated_minutes = COALESCE((
-         SELECT MAX(1, CAST(ROUND(AVG((julianday(finished_at) - julianday(started_at)) * 1440)) AS INTEGER))
-         FROM tasks
-         WHERE routine_id = ? AND started_at IS NOT NULL AND finished_at IS NOT NULL
-           AND (is_irregular IS NULL OR is_irregular = 0)
-       ), estimated_minutes) WHERE id = ?`,
-    )
-      .bind(row.routine_id, row.routine_id)
-      .run();
+    await recalcRoutineEstimate(c.env.DB, row.routine_id);
   }
 
   return c.json(

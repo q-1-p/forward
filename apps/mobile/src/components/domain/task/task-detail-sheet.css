@@ -92,6 +92,15 @@
   color: var(--text-primary);
 }
 
+.task-detail-sheet__field--checkbox {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.task-detail-sheet__field--checkbox input {
+  padding: 0;
+}
+
 .task-detail-sheet__submit {
   border: none;
   border-radius: 8px;

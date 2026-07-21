@@ -9,7 +9,6 @@ import { SiteHeader } from "./components/domain/site/site-header";
 import { SiteMenuSheet } from "./components/domain/site/site-menu-sheet";
 import { TaskAddSheet } from "./components/domain/task/task-add-sheet";
 import { TaskDetailSheet } from "./components/domain/task/task-detail-sheet";
-import { TaskFinishSheet } from "./components/domain/task/task-finish-sheet";
 import { useRoutines } from "./hooks/use-routines";
 import { useSections } from "./hooks/use-sections";
 import { useTasks } from "./hooks/use-tasks";
@@ -48,7 +47,6 @@ function Main() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [openRoutineId, setOpenRoutineId] = useState<string | null>(null);
   const [openSectionId, setOpenSectionId] = useState<string | null>(null);
-  const [finishingTaskId, setFinishingTaskId] = useState<string | null>(null);
   const { sections, addSection, updateSection, deleteSection } = useSections();
   const { dailySections } = useTodaySections(date);
   const {
@@ -57,6 +55,7 @@ function Main() {
     finishTask,
     addTask,
     updateTaskDetails,
+    setTaskIrregular,
     deleteTask,
     moveTask,
   } = useTasks(date);
@@ -66,17 +65,12 @@ function Main() {
   const openTask = tasks.find((t) => t.id === openTaskId);
   const openRoutine = routines.find((r) => r.id === openRoutineId);
   const openSection = sections.find((s) => s.id === openSectionId);
-  const finishingTask = tasks.find((t) => t.id === finishingTaskId);
 
-  // ルーチンタスクは完了時に「通常通り／イレギュラー」を選ばせる
+  // 完了は即時記録。「イレギュラー」の申告はタスク詳細シートの別動線で行う
   const requestFinishTask = (taskId: Task["id"]) => {
     const task = tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
-    if (task.routineId === null) {
-      finishTask(taskId);
-    } else {
-      setFinishingTaskId(taskId);
-    }
+    finishTask(taskId, task.routineId === null ? null : false);
   };
 
   return (
@@ -138,14 +132,6 @@ function Main() {
         />
       )}
 
-      {finishingTask !== undefined && (
-        <TaskFinishSheet
-          taskTitle={finishingTask.title}
-          onFinish={(isIrregular) => finishTask(finishingTask.id, isIrregular)}
-          onClose={() => setFinishingTaskId(null)}
-        />
-      )}
-
       {openSection !== undefined && (
         <SectionEditSheet
           section={openSection}
@@ -162,6 +148,9 @@ function Main() {
           dailySections={dailySections}
           onSave={(changes) => updateTaskDetails(openTask.id, changes)}
           onDelete={() => deleteTask(openTask.id)}
+          onToggleIrregular={(isIrregular) =>
+            setTaskIrregular(openTask.id, isIrregular)
+          }
           onClose={() => setOpenTaskId(null)}
         />
       )}

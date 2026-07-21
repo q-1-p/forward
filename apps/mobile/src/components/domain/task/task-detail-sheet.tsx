@@ -11,6 +11,7 @@ export function TaskDetailSheet({
   dailySections,
   onSave,
   onDelete,
+  onToggleIrregular,
   onClose,
 }: {
   task: Task;
@@ -22,6 +23,7 @@ export function TaskDetailSheet({
     dailySectionId: DailySection["id"];
   }) => void;
   onDelete: () => void;
+  onToggleIrregular: (isIrregular: boolean) => void;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(task.title);
@@ -84,6 +86,17 @@ export function TaskDetailSheet({
           {formatTime(task.startedAt)}→{formatTime(task.finishedAt)} ・ 実績
           {formatMinutes(actualMinutes)}
         </p>
+
+        {task.routineId !== null && task.finishedAt !== null && (
+          <label className="task-detail-sheet__field task-detail-sheet__field--checkbox">
+            <input
+              type="checkbox"
+              checked={task.isIrregular === true}
+              onChange={(event) => onToggleIrregular(event.target.checked)}
+            />
+            <span>イレギュラーとして記録</span>
+          </label>
+        )}
 
         <label className="task-detail-sheet__field">
           <span>見積(分)</span>

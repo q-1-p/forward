@@ -99,12 +99,20 @@ export function useTasks(date: string) {
     );
   };
 
+  const setTaskIrregular = (taskId: Task["id"], isIrregular: boolean) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (task === undefined) return;
+    updateTask({ ...task, isIrregular });
+    sync(api.updateTask(taskId, { isIrregular }));
+  };
+
   return {
     tasks,
     startTask,
     finishTask,
     addTask,
     updateTaskDetails,
+    setTaskIrregular,
     deleteTask,
     moveTask,
   };
