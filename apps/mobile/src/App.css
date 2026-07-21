@@ -1,11 +1,16 @@
 .app {
-  min-height: 100svh;
+  height: var(--vvh, 100dvh);
+  /* transform により fixed の各シートの containing block を .app にし、
+     キーボード表示中も visual viewport 内に収める */
+  transform: translateY(var(--vvt, 0px));
   display: flex;
   flex-direction: column;
 }
 
 .app__content {
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .app-footer {
