@@ -62,6 +62,7 @@
   font-weight: 500;
   color: var(--text-secondary);
   margin: 0 0 8px;
+  overflow-wrap: anywhere;
 }
 
 .section-group__tasks {
@@ -147,6 +148,7 @@
   margin: 0 0 2px;
   font-size: 14px;
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .task-row--done .task-row__title {

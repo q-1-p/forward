@@ -33,6 +33,7 @@
   margin: 0 0 2px;
   font-size: 14px;
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
 .routine-row__meta {
