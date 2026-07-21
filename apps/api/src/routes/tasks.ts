@@ -82,6 +82,8 @@ type UpdateTaskBody = Partial<{
   dailySectionId: string;
   order: number;
   isIrregular: boolean | null;
+  startedAt: string | null;
+  finishedAt: string | null;
 }>;
 
 tasks.patch("/:id", async (c) => {
@@ -106,9 +108,24 @@ tasks.patch("/:id", async (c) => {
             ? 1
             : 0
         : row.is_irregular,
+    started_at: body.startedAt !== undefined ? body.startedAt : row.started_at,
+    finished_at:
+      body.finishedAt !== undefined ? body.finishedAt : row.finished_at,
   };
+
+  if (updated.finished_at !== null && updated.started_at === null) {
+    return c.json({ error: "invalid time range" }, 400);
+  }
+  if (
+    updated.started_at !== null &&
+    updated.finished_at !== null &&
+    updated.finished_at <= updated.started_at
+  ) {
+    return c.json({ error: "invalid time range" }, 400);
+  }
+
   await c.env.DB.prepare(
-    'UPDATE tasks SET title = ?, estimated_minutes = ?, daily_section_id = ?, "order" = ?, is_irregular = ? WHERE id = ?',
+    'UPDATE tasks SET title = ?, estimated_minutes = ?, daily_section_id = ?, "order" = ?, is_irregular = ?, started_at = ?, finished_at = ? WHERE id = ?',
   )
     .bind(
       updated.title,
@@ -116,11 +133,18 @@ tasks.patch("/:id", async (c) => {
       updated.daily_section_id,
       updated.order,
       updated.is_irregular,
+      updated.started_at,
+      updated.finished_at,
       updated.id,
     )
     .run();
 
-  if (body.isIrregular !== undefined && row.routine_id !== null) {
+  if (
+    (body.isIrregular !== undefined ||
+      body.startedAt !== undefined ||
+      body.finishedAt !== undefined) &&
+    row.routine_id !== null
+  ) {
     await recalcRoutineEstimate(c.env.DB, row.routine_id);
   }
 

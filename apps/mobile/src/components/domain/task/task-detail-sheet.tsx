@@ -1,6 +1,11 @@
 import { type DailySection, type Section, Task } from "@task/domain";
 import { type FormEvent, useState } from "react";
-import { formatMinutes, formatTime } from "../../../lib/format";
+import {
+  combineDateAndTime,
+  formatMinutes,
+  todayString,
+  toTimeInputValue,
+} from "../../../lib/format";
 import { statusOf } from "../../../lib/task-status";
 import { TaskStatusIcon } from "./task-status-icon";
 import "./task-detail-sheet.css";
@@ -21,6 +26,8 @@ export function TaskDetailSheet({
     title: string;
     estimatedMinutes: number;
     dailySectionId: DailySection["id"];
+    startedAt: string | null;
+    finishedAt: string | null;
   }) => void;
   onDelete: () => void;
   onToggleIrregular: (isIrregular: boolean) => void;
@@ -33,16 +40,42 @@ export function TaskDetailSheet({
   const [dailySectionId, setDailySectionId] = useState<DailySection["id"]>(
     task.dailySectionId,
   );
+  const [startedAtTime, setStartedAtTime] = useState(
+    toTimeInputValue(task.startedAt),
+  );
+  const [finishedAtTime, setFinishedAtTime] = useState(
+    toTimeInputValue(task.finishedAt),
+  );
 
   const status = statusOf(task);
   const actualMinutes = Task.actualMinutes(task);
 
+  const handleStartedAtChange = (value: string) => {
+    setStartedAtTime(value);
+    if (value === "") setFinishedAtTime("");
+  };
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const baseDate =
+      dailySections.find((ds) => ds.id === dailySectionId)?.date ??
+      todayString();
+    const startedAt =
+      startedAtTime === "" ? null : combineDateAndTime(baseDate, startedAtTime);
+    const finishedAt =
+      finishedAtTime === ""
+        ? null
+        : combineDateAndTime(baseDate, finishedAtTime);
+    if (startedAt !== null && finishedAt !== null && finishedAt <= startedAt) {
+      window.alert("終了時刻は開始時刻より後にしてください");
+      return;
+    }
     onSave({
       title: title.trim(),
       estimatedMinutes: Number(estimatedMinutes) || 0,
       dailySectionId,
+      startedAt,
+      finishedAt,
     });
     onClose();
   };
@@ -82,9 +115,27 @@ export function TaskDetailSheet({
           </button>
         </div>
 
+        <label className="task-detail-sheet__field">
+          <span>開始</span>
+          <input
+            type="time"
+            value={startedAtTime}
+            onChange={(event) => handleStartedAtChange(event.target.value)}
+          />
+        </label>
+
+        <label className="task-detail-sheet__field">
+          <span>終了</span>
+          <input
+            type="time"
+            value={finishedAtTime}
+            disabled={startedAtTime === ""}
+            onChange={(event) => setFinishedAtTime(event.target.value)}
+          />
+        </label>
+
         <p className="task-detail-sheet__times">
-          {formatTime(task.startedAt)}→{formatTime(task.finishedAt)} ・ 実績
-          {formatMinutes(actualMinutes)}
+          実績 {formatMinutes(actualMinutes)}
         </p>
 
         {task.routineId !== null && task.finishedAt !== null && (

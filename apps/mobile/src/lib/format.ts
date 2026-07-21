@@ -9,6 +9,21 @@ export function formatTime(iso: string | null): string {
   });
 }
 
+// input type="time" 用にISO文字列からローカル時刻(HH:MM)を取り出す
+export function toTimeInputValue(iso: string | null): string {
+  if (iso === null) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// "YYYY-MM-DD"の日付と"HH:MM"の時刻をローカルタイムゾーンで合成しISO文字列にする
+export function combineDateAndTime(dateStr: string, time: string): string {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const [h, min] = time.split(":").map(Number);
+  return new Date(y, m - 1, d, h, min).toISOString();
+}
+
 export function formatMinutes(minutes: number | null): string {
   if (minutes === null) return "--";
   return `${Math.round(minutes)}分`;

@@ -62,7 +62,14 @@ export function useTasks(date: string) {
 
   const updateTaskDetails = (
     taskId: Task["id"],
-    changes: Pick<Task, "title" | "estimatedMinutes" | "dailySectionId">,
+    changes: Pick<
+      Task,
+      | "title"
+      | "estimatedMinutes"
+      | "dailySectionId"
+      | "startedAt"
+      | "finishedAt"
+    >,
   ) => {
     const task = tasks.find((t) => t.id === taskId);
     if (task === undefined) return;

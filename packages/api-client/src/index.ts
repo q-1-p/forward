@@ -98,6 +98,8 @@ export const createApiClient = (
         dailySectionId: DailySection["id"];
         order: number;
         isIrregular: boolean | null;
+        startedAt: string | null;
+        finishedAt: string | null;
       }>,
     ) => request<Task>(`/tasks/${taskId}`, { method: "PATCH", body: changes }),
 
