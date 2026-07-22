@@ -18,6 +18,12 @@ window.visualViewport?.addEventListener("scroll", syncViewport);
 window.addEventListener("resize", syncViewport);
 syncViewport();
 
+// Chrome/Safari は最初の touchmove で non-passive リスナーが存在しないと
+// スクロールを先行開始してしまう（動的追加した preventDefault が間に合わない）。
+// dnd-kit の並び替えドラッグ中に横スクロールが誤発火するのを防ぐため、
+// 起動時に non-passive リスナーを常駐させておく。
+window.addEventListener("touchmove", () => {}, { passive: false });
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />

@@ -172,6 +172,7 @@ export function TodayPage({
     <DndContext
       sensors={sensors}
       modifiers={[restrictToVerticalAxis]}
+      autoScroll={{ threshold: { x: 0, y: 0.2 } }}
       onDragStart={handleDragStart}
       onDragOver={handleDragOver}
       onDragEnd={handleDragEnd}
