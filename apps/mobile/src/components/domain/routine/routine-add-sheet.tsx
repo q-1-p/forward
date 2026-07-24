@@ -4,9 +4,13 @@ import { DayOfWeekPicker } from "../../base/day-of-week-picker";
 import "./routine-add-sheet.css";
 
 export function RoutineAddSheet({
+  initialName = "",
+  initialEstimatedMinutes,
   onSubmit,
   onClose,
 }: {
+  initialName?: string;
+  initialEstimatedMinutes?: number;
   onSubmit: (input: {
     name: string;
     estimatedMinutes: number;
@@ -15,8 +19,12 @@ export function RoutineAddSheet({
   }) => void;
   onClose: () => void;
 }) {
-  const [name, setName] = useState("");
-  const [estimatedMinutes, setEstimatedMinutes] = useState("");
+  const [name, setName] = useState(initialName);
+  const [estimatedMinutes, setEstimatedMinutes] = useState(
+    initialEstimatedMinutes === undefined
+      ? ""
+      : String(initialEstimatedMinutes),
+  );
   const [scheduledStartTime, setScheduledStartTime] = useState("07:00");
   const [frequencyType, setFrequencyType] = useState<"daily" | "weekly">(
     "daily",
