@@ -58,5 +58,5 @@ export function useRoutines(sections: readonly Section[]) {
     sync(api.deleteRoutine(routineId));
   };
 
-  return { routines, addRoutine, updateRoutine, deleteRoutine };
+  return { routines, addRoutine, updateRoutine, deleteRoutine, refetch };
 }

@@ -122,5 +122,6 @@ export function useTasks(date: string) {
     setTaskIrregular,
     deleteTask,
     moveTask,
+    refetch,
   };
 }
