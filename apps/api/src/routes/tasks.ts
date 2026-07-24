@@ -13,6 +13,32 @@ tasks.get("/", async (c) => {
   return c.json(rows.map(toTask));
 });
 
+// 入力中のタイトルに部分一致する過去タスク（ルーチン以外）を新しい順で候補提示
+tasks.get("/suggestions", async (c) => {
+  const q = c.req.query("q");
+  if (q === undefined || q.trim() === "") return c.json([]);
+
+  const { results } = await c.env.DB.prepare(
+    `SELECT t.title, t.estimated_minutes, ds.section_id, MAX(t.rowid) as latest
+     FROM tasks t
+     JOIN daily_sections ds ON ds.id = t.daily_section_id
+     WHERE t.routine_id IS NULL AND t.title LIKE ? COLLATE NOCASE
+     GROUP BY t.title
+     ORDER BY latest DESC
+     LIMIT 8`,
+  )
+    .bind(`%${q}%`)
+    .all<{ title: string; estimated_minutes: number; section_id: string }>();
+
+  return c.json(
+    results.map((row) => ({
+      title: row.title,
+      estimatedMinutes: row.estimated_minutes,
+      sectionId: row.section_id,
+    })),
+  );
+});
+
 type CreateTaskBody = {
   title: string;
   estimatedMinutes: number;
