@@ -1,6 +1,12 @@
+import type { RoutineFrequency } from "@task/domain";
 import { Hono } from "hono";
 import { generateRoutineTasks } from "../db/generate-routine-tasks.js";
-import { type TaskRow, toTask } from "../db/rows.js";
+import {
+  frequencyToColumns,
+  type TaskRow,
+  toRoutine,
+  toTask,
+} from "../db/rows.js";
 import type { Env } from "../index.js";
 
 export const tasks = new Hono<{ Bindings: Env }>();
@@ -245,4 +251,69 @@ tasks.delete("/:id", async (c) => {
   }
 
   return c.body(null, 204);
+});
+
+type ConvertToRoutineBody = {
+  estimatedMinutes: number;
+  scheduledStartTime: string;
+  frequency: RoutineFrequency;
+};
+
+tasks.post("/:id/convert-to-routine", async (c) => {
+  const id = c.req.param("id");
+  const body = await c.req.json<ConvertToRoutineBody>();
+
+  const row = await c.env.DB.prepare("SELECT * FROM tasks WHERE id = ?")
+    .bind(id)
+    .first<TaskRow>();
+  if (row === null) return c.json({ error: "not found" }, 404);
+  if (row.routine_id !== null) {
+    return c.json({ error: "already a routine task" }, 400);
+  }
+
+  const dailySection = await c.env.DB.prepare(
+    "SELECT section_id FROM daily_sections WHERE id = ?",
+  )
+    .bind(row.daily_section_id)
+    .first<{ section_id: string }>();
+  if (dailySection === null) {
+    return c.json({ error: "daily section not found" }, 404);
+  }
+
+  const routineId = crypto.randomUUID();
+  const { type, daysOfWeek } = frequencyToColumns(body.frequency);
+
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency_type, frequency_days_of_week) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    ).bind(
+      routineId,
+      dailySection.section_id,
+      row.title,
+      body.estimatedMinutes,
+      body.scheduledStartTime,
+      type,
+      daysOfWeek,
+    ),
+    c.env.DB.prepare("UPDATE tasks SET routine_id = ? WHERE id = ?").bind(
+      routineId,
+      id,
+    ),
+  ]);
+
+  return c.json(
+    {
+      routine: toRoutine({
+        id: routineId,
+        section_id: dailySection.section_id,
+        name: row.title,
+        estimated_minutes: body.estimatedMinutes,
+        scheduled_start_time: body.scheduledStartTime,
+        frequency_type: type,
+        frequency_days_of_week: daysOfWeek,
+      }),
+      task: toTask({ ...row, routine_id: routineId }),
+    },
+    201,
+  );
 });
