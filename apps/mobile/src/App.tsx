@@ -85,6 +85,7 @@ function Main() {
   ) => {
     api
       .convertTaskToRoutine(taskId, {
+        name: input.name,
         estimatedMinutes: input.estimatedMinutes,
         scheduledStartTime: input.scheduledStartTime,
         frequency: input.frequency,

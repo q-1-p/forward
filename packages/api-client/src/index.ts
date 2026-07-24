@@ -132,6 +132,7 @@ export const createApiClient = (
     convertTaskToRoutine: (
       taskId: Task["id"],
       input: {
+        name: string;
         estimatedMinutes: number;
         scheduledStartTime: string;
         frequency: RoutineFrequency;

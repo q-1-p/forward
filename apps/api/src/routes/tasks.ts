@@ -254,6 +254,7 @@ tasks.delete("/:id", async (c) => {
 });
 
 type ConvertToRoutineBody = {
+  name: string;
   estimatedMinutes: number;
   scheduledStartTime: string;
   frequency: RoutineFrequency;
@@ -289,7 +290,7 @@ tasks.post("/:id/convert-to-routine", async (c) => {
     ).bind(
       routineId,
       dailySection.section_id,
-      row.title,
+      body.name,
       body.estimatedMinutes,
       body.scheduledStartTime,
       type,
@@ -306,7 +307,7 @@ tasks.post("/:id/convert-to-routine", async (c) => {
       routine: toRoutine({
         id: routineId,
         section_id: dailySection.section_id,
-        name: row.title,
+        name: body.name,
         estimated_minutes: body.estimatedMinutes,
         scheduled_start_time: body.scheduledStartTime,
         frequency_type: type,
