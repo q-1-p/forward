@@ -14,6 +14,12 @@ export type RoutineInput = {
   frequency: RoutineFrequency;
 };
 
+export type TaskSuggestion = {
+  title: string;
+  estimatedMinutes: number;
+  sectionId: Section["id"];
+};
+
 export type ApiClient = ReturnType<typeof createApiClient>;
 
 export type ApiClientOptions = {
@@ -82,6 +88,11 @@ export const createApiClient = (
       }),
 
     getTasks: (date: string) => request<Task[]>(`/tasks?date=${date}`),
+
+    getTaskSuggestions: (query: string) =>
+      request<TaskSuggestion[]>(
+        `/tasks/suggestions?q=${encodeURIComponent(query)}`,
+      ),
 
     createTask: (input: {
       title: string;

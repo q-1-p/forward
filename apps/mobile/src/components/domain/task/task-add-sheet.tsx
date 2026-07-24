@@ -1,5 +1,7 @@
+import type { TaskSuggestion } from "@task/api-client";
 import type { DailySection, Section } from "@task/domain";
 import { type FormEvent, useState } from "react";
+import { useTaskSuggestions } from "../../../hooks/use-task-suggestions";
 import "./task-add-sheet.css";
 
 export function TaskAddSheet({
@@ -22,6 +24,18 @@ export function TaskAddSheet({
     dailySections[0].id,
   );
   const [estimatedMinutes, setEstimatedMinutes] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const suggestions = useTaskSuggestions(title);
+
+  const applySuggestion = (suggestion: TaskSuggestion) => {
+    setTitle(suggestion.title);
+    setEstimatedMinutes(String(suggestion.estimatedMinutes));
+    const matched = dailySections.find(
+      (ds) => ds.sectionId === suggestion.sectionId,
+    );
+    if (matched !== undefined) setDailySectionId(matched.id);
+    setShowSuggestions(false);
+  };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -50,12 +64,39 @@ export function TaskAddSheet({
           </button>
         </div>
 
-        <input
-          className="task-add-sheet__title"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder="タスク名"
-        />
+        <div className="task-add-sheet__title-wrap">
+          <input
+            className="task-add-sheet__title"
+            value={title}
+            onChange={(event) => {
+              setTitle(event.target.value);
+              setShowSuggestions(true);
+            }}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => setShowSuggestions(false)}
+            placeholder="タスク名"
+          />
+          {showSuggestions && suggestions.length > 0 && (
+            <ul className="task-add-sheet__suggestions">
+              {suggestions.map((suggestion) => (
+                <li key={suggestion.title}>
+                  <button
+                    type="button"
+                    onMouseDown={(event) => {
+                      event.preventDefault();
+                      applySuggestion(suggestion);
+                    }}
+                  >
+                    <span>{suggestion.title}</span>
+                    <span className="task-add-sheet__suggestion-minutes">
+                      {suggestion.estimatedMinutes}分
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         <label className="task-add-sheet__field">
           <span>セクション</span>
