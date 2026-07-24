@@ -4,19 +4,6 @@ import { formatMinutes, formatTime } from "../../../lib/format";
 import { statusOf } from "../../../lib/task-status";
 import { TaskStatusIcon } from "./task-status-icon";
 
-function GripIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-      <circle cx="9" cy="6" r="1.5" fill="currentColor" />
-      <circle cx="9" cy="12" r="1.5" fill="currentColor" />
-      <circle cx="9" cy="18" r="1.5" fill="currentColor" />
-      <circle cx="15" cy="6" r="1.5" fill="currentColor" />
-      <circle cx="15" cy="12" r="1.5" fill="currentColor" />
-      <circle cx="15" cy="18" r="1.5" fill="currentColor" />
-    </svg>
-  );
-}
-
 export function TaskRow({
   task,
   actualMinutes,
@@ -87,7 +74,14 @@ export function TaskRow({
       >
         <TaskStatusIcon status={status} />
       </button>
-      <button type="button" className="task-row__body" onClick={onOpenDetail}>
+      <button
+        type="button"
+        className="task-row__body"
+        onClick={onOpenDetail}
+        onContextMenu={(e) => e.preventDefault()}
+        {...(overlay ? {} : attributes)}
+        {...(overlay ? {} : listeners)}
+      >
         {task.title !== "" && <p className="task-row__title">{task.title}</p>}
         <div className="task-row__meta">
           <span>
@@ -97,18 +91,6 @@ export function TaskRow({
           <span>実績{formatMinutes(actualMinutes)}</span>
         </div>
       </button>
-      {!overlay && (
-        <button
-          type="button"
-          className="task-row__handle"
-          aria-label="並び替え"
-          onContextMenu={(e) => e.preventDefault()}
-          {...attributes}
-          {...listeners}
-        >
-          <GripIcon />
-        </button>
-      )}
     </div>
   );
 }
