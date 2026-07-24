@@ -34,9 +34,19 @@ export const generateRoutineTasks = async (
     .prepare(`SELECT * FROM tasks WHERE daily_section_id IN (${placeholders})`)
     .bind(...dailySectionIds)
     .all<TaskRow>();
-  const generatedRoutineIds = new Set(
-    existingTasks.filter((t) => t.routine_id !== null).map((t) => t.routine_id),
-  );
+  const { results: skippedRows } = await db
+    .prepare(
+      `SELECT routine_id FROM skipped_routine_tasks WHERE daily_section_id IN (${placeholders})`,
+    )
+    .bind(...dailySectionIds)
+    .all<{ routine_id: string }>();
+
+  const generatedRoutineIds = new Set([
+    ...existingTasks
+      .filter((t) => t.routine_id !== null)
+      .map((t) => t.routine_id),
+    ...skippedRows.map((s) => s.routine_id),
+  ]);
 
   // 手動タスク含む既存タスクの末尾に積む。同一セクション内の連続生成でも重複しないよう逐次加算。
   const nextOrders = new Map<string, number>();
