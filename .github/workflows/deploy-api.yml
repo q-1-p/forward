@@ -25,6 +25,13 @@ jobs:
       - run: bun run typecheck
         working-directory: apps/api
 
+      # デプロイ前に未適用のD1マイグレーションを反映
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          workingDirectory: apps/api
+          command: d1 migrations apply DB --remote
+
       - uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
