@@ -18,16 +18,19 @@ export const generateRoutineTasks = async (
   const dailySectionIds = dailySectionRows.map((d) => d.id);
   if (dailySectionIds.length === 0) return [];
 
+  const isPastDate = date < new Date().toISOString().slice(0, 10);
   const dayOfWeek = new Date(`${date}T00:00:00Z`).getUTCDay();
   const { results: allRoutines } = await db
     .prepare("SELECT * FROM routines")
     .all<RoutineRow>();
-  const dueRoutines = allRoutines.filter((r) =>
-    matchesFrequency(
-      toFrequency(r.frequency_type, r.frequency_days_of_week),
-      dayOfWeek,
-    ),
-  );
+  const dueRoutines = isPastDate
+    ? []
+    : allRoutines.filter((r) =>
+        matchesFrequency(
+          toFrequency(r.frequency_type, r.frequency_days_of_week),
+          dayOfWeek,
+        ),
+      );
 
   const placeholders = dailySectionIds.map(() => "?").join(",");
   const { results: existingTasks } = await db
