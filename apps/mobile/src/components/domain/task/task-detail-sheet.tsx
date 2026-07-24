@@ -17,6 +17,7 @@ export function TaskDetailSheet({
   onSave,
   onDelete,
   onToggleIrregular,
+  onConvertToRoutine,
   onClose,
 }: {
   task: Task;
@@ -31,6 +32,7 @@ export function TaskDetailSheet({
   }) => void;
   onDelete: () => void;
   onToggleIrregular: (isIrregular: boolean) => void;
+  onConvertToRoutine: () => void;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(task.title);
@@ -179,6 +181,16 @@ export function TaskDetailSheet({
             })}
           </select>
         </label>
+
+        {task.routineId === null && (
+          <button
+            type="button"
+            className="task-detail-sheet__convert-to-routine"
+            onClick={onConvertToRoutine}
+          >
+            ルーチン化
+          </button>
+        )}
 
         <button type="submit" className="task-detail-sheet__submit">
           保存

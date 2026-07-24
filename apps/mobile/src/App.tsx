@@ -1,4 +1,4 @@
-import type { Task } from "@task/domain";
+import type { RoutineFrequency, Task } from "@task/domain";
 import { useState } from "react";
 import "./App.css";
 import { RoutineAddSheet } from "./components/domain/routine/routine-add-sheet";
@@ -47,6 +47,7 @@ function Main() {
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [openRoutineId, setOpenRoutineId] = useState<string | null>(null);
   const [openSectionId, setOpenSectionId] = useState<string | null>(null);
+  const [convertingTaskId, setConvertingTaskId] = useState<string | null>(null);
   const { sections, addSection, updateSection, deleteSection } = useSections();
   const { dailySections } = useTodaySections(date);
   const {
@@ -58,13 +59,42 @@ function Main() {
     setTaskIrregular,
     deleteTask,
     moveTask,
+    refetch: refetchTasks,
   } = useTasks(date);
-  const { routines, addRoutine, updateRoutine, deleteRoutine } =
-    useRoutines(sections);
+  const {
+    routines,
+    addRoutine,
+    updateRoutine,
+    deleteRoutine,
+    refetch: refetchRoutines,
+  } = useRoutines(sections);
 
   const openTask = tasks.find((t) => t.id === openTaskId);
   const openRoutine = routines.find((r) => r.id === openRoutineId);
   const openSection = sections.find((s) => s.id === openSectionId);
+  const convertingTask = tasks.find((t) => t.id === convertingTaskId);
+
+  const convertTaskToRoutine = (
+    taskId: Task["id"],
+    input: {
+      name: string;
+      estimatedMinutes: number;
+      scheduledStartTime: string;
+      frequency: RoutineFrequency;
+    },
+  ) => {
+    api
+      .convertTaskToRoutine(taskId, {
+        estimatedMinutes: input.estimatedMinutes,
+        scheduledStartTime: input.scheduledStartTime,
+        frequency: input.frequency,
+      })
+      .then(() => {
+        refetchTasks();
+        refetchRoutines();
+      })
+      .catch(console.error);
+  };
 
   // 完了は即時記録。「イレギュラー」の申告はタスク詳細シートの別動線で行う
   const requestFinishTask = (taskId: Task["id"]) => {
@@ -151,7 +181,23 @@ function Main() {
           onToggleIrregular={(isIrregular) =>
             setTaskIrregular(openTask.id, isIrregular)
           }
+          onConvertToRoutine={() => {
+            setConvertingTaskId(openTask.id);
+            setOpenTaskId(null);
+          }}
           onClose={() => setOpenTaskId(null)}
+        />
+      )}
+
+      {convertingTask !== undefined && (
+        <RoutineAddSheet
+          initialName={convertingTask.title}
+          initialEstimatedMinutes={convertingTask.estimatedMinutes}
+          onSubmit={(input) => {
+            convertTaskToRoutine(convertingTask.id, input);
+            setConvertingTaskId(null);
+          }}
+          onClose={() => setConvertingTaskId(null)}
         />
       )}
 

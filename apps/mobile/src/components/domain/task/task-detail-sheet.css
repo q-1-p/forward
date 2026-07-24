@@ -111,6 +111,16 @@
   cursor: pointer;
 }
 
+.task-detail-sheet__convert-to-routine {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+}
+
 .task-detail-sheet__delete {
   border: 1px solid var(--border);
   border-radius: 8px;
