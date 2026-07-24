@@ -142,7 +142,7 @@
   font: inherit;
   color: inherit;
   cursor: pointer;
-  touch-action: none;
+  touch-action: pan-y;
   -webkit-touch-callout: none;
 }
 
