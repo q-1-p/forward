@@ -129,6 +129,19 @@ export const createApiClient = (
     deleteTask: (taskId: Task["id"]) =>
       request<void>(`/tasks/${taskId}`, { method: "DELETE" }),
 
+    convertTaskToRoutine: (
+      taskId: Task["id"],
+      input: {
+        estimatedMinutes: number;
+        scheduledStartTime: string;
+        frequency: RoutineFrequency;
+      },
+    ) =>
+      request<{ routine: Routine; task: Task }>(
+        `/tasks/${taskId}/convert-to-routine`,
+        { method: "POST", body: input },
+      ),
+
     getRoutines: () => request<Routine[]>("/routines"),
 
     createRoutine: (input: RoutineInput) =>
