@@ -24,17 +24,20 @@ export function TaskAddSheet({
     dailySections[0].id,
   );
   const [estimatedMinutes, setEstimatedMinutes] = useState("");
-  const [showSuggestions, setShowSuggestions] = useState(false);
   const suggestions = useTaskSuggestions(title);
 
-  const applySuggestion = (suggestion: TaskSuggestion) => {
-    setTitle(suggestion.title);
+  // datalistは値一致しか通知できないため、選ばれたタイトルから元タスクを引いて他項目を補完する
+  const applyTitle = (value: string) => {
+    setTitle(value);
+    const suggestion = suggestions.find(
+      (s: TaskSuggestion) => s.title === value,
+    );
+    if (suggestion === undefined) return;
     setEstimatedMinutes(String(suggestion.estimatedMinutes));
     const matched = dailySections.find(
       (ds) => ds.sectionId === suggestion.sectionId,
     );
     if (matched !== undefined) setDailySectionId(matched.id);
-    setShowSuggestions(false);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -64,39 +67,18 @@ export function TaskAddSheet({
           </button>
         </div>
 
-        <div className="task-add-sheet__title-wrap">
-          <input
-            className="task-add-sheet__title"
-            value={title}
-            onChange={(event) => {
-              setTitle(event.target.value);
-              setShowSuggestions(true);
-            }}
-            onFocus={() => setShowSuggestions(true)}
-            onBlur={() => setShowSuggestions(false)}
-            placeholder="タスク名"
-          />
-          {showSuggestions && suggestions.length > 0 && (
-            <ul className="task-add-sheet__suggestions">
-              {suggestions.map((suggestion) => (
-                <li key={suggestion.title}>
-                  <button
-                    type="button"
-                    onMouseDown={(event) => {
-                      event.preventDefault();
-                      applySuggestion(suggestion);
-                    }}
-                  >
-                    <span>{suggestion.title}</span>
-                    <span className="task-add-sheet__suggestion-minutes">
-                      {suggestion.estimatedMinutes}分
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <input
+          className="task-add-sheet__title"
+          value={title}
+          onChange={(event) => applyTitle(event.target.value)}
+          placeholder="タスク名"
+          list="task-add-sheet-title-suggestions"
+        />
+        <datalist id="task-add-sheet-title-suggestions">
+          {suggestions.map((suggestion) => (
+            <option key={suggestion.title} value={suggestion.title} />
+          ))}
+        </datalist>
 
         <label className="task-add-sheet__field">
           <span>セクション</span>

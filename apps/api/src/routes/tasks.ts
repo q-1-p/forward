@@ -228,6 +228,21 @@ tasks.post("/:id/finish", async (c) => {
 
 tasks.delete("/:id", async (c) => {
   const id = c.req.param("id");
+  const row = await c.env.DB.prepare(
+    "SELECT routine_id, daily_section_id FROM tasks WHERE id = ?",
+  )
+    .bind(id)
+    .first<{ routine_id: string | null; daily_section_id: string }>();
+
   await c.env.DB.prepare("DELETE FROM tasks WHERE id = ?").bind(id).run();
+
+  if (row !== null && row.routine_id !== null) {
+    await c.env.DB.prepare(
+      "INSERT OR IGNORE INTO skipped_routine_tasks (daily_section_id, routine_id) VALUES (?, ?)",
+    )
+      .bind(row.daily_section_id, row.routine_id)
+      .run();
+  }
+
   return c.body(null, 204);
 });
