@@ -1,4 +1,4 @@
-import { type DailySection, type Section, Task } from "@task/domain";
+import { DailySection, type Section, Task } from "@task/domain";
 import { type FormEvent, useState } from "react";
 import {
   combineDateAndTime,
@@ -54,7 +54,12 @@ export function TaskDetailSheet({
 
   const handleStartedAtChange = (value: string) => {
     setStartedAtTime(value);
-    if (value === "") setFinishedAtTime("");
+    if (value === "") {
+      setFinishedAtTime("");
+      return;
+    }
+    const matched = DailySection.findForTime(dailySections, value);
+    if (matched !== undefined) setDailySectionId(matched.id);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
