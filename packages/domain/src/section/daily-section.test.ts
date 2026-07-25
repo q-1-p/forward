@@ -13,3 +13,39 @@ test("DailySection.equalsはidで比較する", () => {
   const b = { ...a, date: "2026-07-20" };
   assert.equal(DailySection.equals(a, b), true);
 });
+
+test("DailySection.findForTimeは指定時刻直前で最も遅いセクションを返す", () => {
+  const morning = DailySection.create({
+    sectionId: SectionId("section-morning"),
+    date: "2026-07-25",
+    time: "06:00",
+  });
+  const noon = DailySection.create({
+    sectionId: SectionId("section-noon"),
+    date: "2026-07-25",
+    time: "12:00",
+  });
+  const night = DailySection.create({
+    sectionId: SectionId("section-night"),
+    date: "2026-07-25",
+    time: "20:00",
+  });
+  const dailySections = [night, morning, noon];
+
+  assert.equal(DailySection.findForTime(dailySections, "13:30"), noon);
+});
+
+test("DailySection.findForTimeはどのセクションより前の時刻なら最も遅いセクションを返す", () => {
+  const morning = DailySection.create({
+    sectionId: SectionId("section-morning"),
+    date: "2026-07-25",
+    time: "06:00",
+  });
+  const night = DailySection.create({
+    sectionId: SectionId("section-night"),
+    date: "2026-07-25",
+    time: "20:00",
+  });
+
+  assert.equal(DailySection.findForTime([morning, night], "02:00"), night);
+});

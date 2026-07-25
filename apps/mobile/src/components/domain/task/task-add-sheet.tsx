@@ -1,7 +1,9 @@
 import type { TaskSuggestion } from "@task/api-client";
-import type { DailySection, Section } from "@task/domain";
+import type { Section } from "@task/domain";
+import { DailySection } from "@task/domain";
 import { type FormEvent, useState } from "react";
 import { useTaskSuggestions } from "../../../hooks/use-task-suggestions";
+import { toTimeInputValue } from "../../../lib/format";
 import "./task-add-sheet.css";
 
 export function TaskAddSheet({
@@ -21,7 +23,12 @@ export function TaskAddSheet({
 }) {
   const [title, setTitle] = useState("");
   const [dailySectionId, setDailySectionId] = useState<DailySection["id"]>(
-    dailySections[0].id,
+    (
+      DailySection.findForTime(
+        dailySections,
+        toTimeInputValue(new Date().toISOString()),
+      ) ?? dailySections[0]
+    ).id,
   );
   const [estimatedMinutes, setEstimatedMinutes] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
