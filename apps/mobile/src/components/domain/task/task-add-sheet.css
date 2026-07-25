@@ -58,6 +58,51 @@
   font-size: 15px;
 }
 
+.task-add-sheet__title-wrap {
+  position: relative;
+}
+
+.task-add-sheet__suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+}
+
+.task-add-sheet__suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: none;
+  border-radius: 6px;
+  padding: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-add-sheet__suggestions button:hover {
+  background: var(--surface-muted);
+}
+
+.task-add-sheet__suggestion-minutes {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
 .task-add-sheet__field {
   display: flex;
   align-items: center;
