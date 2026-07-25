@@ -73,8 +73,38 @@ export function useTasks(date: string) {
   ) => {
     const task = tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
-    updateTask({ ...task, ...changes });
+    const updated = { ...task, ...changes };
+
+    if (updated.startedAt === null) {
+      updateTask(updated);
+      sync(api.updateTask(taskId, changes));
+      return;
+    }
+
+    const others = tasks.filter(
+      (t) => t.id !== taskId && t.dailySectionId !== updated.dailySectionId,
+    );
+    const sectionTasks = tasks
+      .filter(
+        (t) => t.id !== taskId && t.dailySectionId === updated.dailySectionId,
+      )
+      .sort((a, b) => a.order - b.order);
+    const reordered = [...sectionTasks, updated]
+      .sort((a, b) => a.order - b.order)
+      .sort((a, b) => {
+        if (a.startedAt === null || b.startedAt === null) return 0;
+        return a.startedAt.localeCompare(b.startedAt);
+      })
+      .map((t, order) => ({ ...t, order }));
+
+    setTasks([...others, ...reordered]);
     sync(api.updateTask(taskId, changes));
+    sync(
+      api.reorderTasks(
+        updated.dailySectionId,
+        reordered.map((t) => t.id),
+      ),
+    );
   };
 
   const moveTask = (
