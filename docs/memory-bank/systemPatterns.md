@@ -6,10 +6,18 @@
 
 - モノレポ構成（[ADR-0001](../adr/0001-モノレポ構成.md)）
   - `packages/domain`：データモデル（Task／Section／DailySection／Routine）
+  - `packages/api-client`：APIクライアント
+  - `packages/app-core`：UIに依存しない共通処理（APIフック・認証トークン・日時整形）
   - `apps/mobile`：モバイル用UI
   - `apps/desktop`：デスクトップ用UI
   - `apps/api`：Cloudflare Workers 上のAPI
 - 値オブジェクトの表現方法（[ADR-0002](../adr/0002-値オブジェクトの表現方法.md)）
+
+## UIの共通化の線引き
+
+UIコンポーネントはモバイルとデスクトップで別々に持つ（`productContext.md` の方針）。
+一方でAPI呼び出し・状態管理・日時整形といったUIに依存しない処理は `packages/app-core` に集約し、
+両アプリから共有する。操作性を落とさずに、API仕様の変更を1箇所の修正で済ませるための線引き。
 
 ## 並び替え（ドラッグ&ドロップ）の実装方式
 
