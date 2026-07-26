@@ -23,7 +23,6 @@ import {
   SiteSidebar,
 } from "./components/domain/site/site-sidebar";
 import { TaskAddDialog } from "./components/domain/task/task-add-dialog";
-import { TaskDetailDialog } from "./components/domain/task/task-detail-dialog";
 import { LoginPage } from "./pages/login-page";
 import { RoutinePage } from "./pages/routine-page";
 import { SectionPage } from "./pages/section-page";
@@ -51,7 +50,6 @@ function Main() {
   const [view, setView] = useState<AppView>("task");
   const [date, setDate] = useState(todayString);
   const [isAdding, setIsAdding] = useState(false);
-  const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [openRoutineId, setOpenRoutineId] = useState<string | null>(null);
   const [openSectionId, setOpenSectionId] = useState<string | null>(null);
   const [convertingTaskId, setConvertingTaskId] = useState<string | null>(null);
@@ -77,7 +75,6 @@ function Main() {
     refetch: refetchRoutines,
   } = useRoutines(sections);
 
-  const openTask = tasks.find((t) => t.id === openTaskId);
   const openRoutine = routines.find((r) => r.id === openRoutineId);
   const openSection = sections.find((s) => s.id === openSectionId);
   const convertingTask = tasks.find((t) => t.id === convertingTaskId);
@@ -92,7 +89,23 @@ function Main() {
       .catch(console.error);
   };
 
-  // 一覧の時刻セルを直接編集したときの保存。詳細ダイアログと同じ規則で揃える
+  // 一覧のセルを直接編集したときの保存。変えた項目だけを差し替える
+  const editTask = (
+    taskId: Task["id"],
+    changes: Partial<Pick<Task, "title" | "estimatedMinutes">>,
+  ) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (task === undefined) return;
+    updateTaskDetails(taskId, {
+      title: task.title,
+      estimatedMinutes: task.estimatedMinutes,
+      dailySectionId: task.dailySectionId,
+      startedAt: task.startedAt,
+      finishedAt: task.finishedAt,
+      ...changes,
+    });
+  };
+
   const changeTaskTime = (
     taskId: Task["id"],
     field: "startedAt" | "finishedAt",
@@ -127,7 +140,7 @@ function Main() {
     });
   };
 
-  // 完了は即時記録。「イレギュラー」の申告はタスク詳細の別動線で行う
+  // 完了は即時記録。「イレギュラー」の申告は行の右クリックメニューで行う
   const requestFinishTask = (taskId: Task["id"]) => {
     const task = tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
@@ -156,8 +169,14 @@ function Main() {
             onAddTask={() => setIsAdding(true)}
             onStartTask={startTask}
             onFinishTask={requestFinishTask}
+            onChangeTaskTitle={(taskId, title) => editTask(taskId, { title })}
+            onChangeTaskEstimate={(taskId, estimatedMinutes) =>
+              editTask(taskId, { estimatedMinutes })
+            }
             onChangeTaskTime={changeTaskTime}
-            onOpenTask={setOpenTaskId}
+            onToggleTaskIrregular={setTaskIrregular}
+            onConvertTaskToRoutine={setConvertingTaskId}
+            onDeleteTask={deleteTask}
             onMoveTask={moveTask}
           />
         ) : view === "routine" ? (
@@ -192,24 +211,6 @@ function Main() {
         <SectionEditDialog
           onSave={addSection}
           onClose={() => setIsAdding(false)}
-        />
-      )}
-
-      {openTask !== undefined && (
-        <TaskDetailDialog
-          task={openTask}
-          sections={sections}
-          dailySections={dailySections}
-          onSave={(changes) => updateTaskDetails(openTask.id, changes)}
-          onDelete={() => deleteTask(openTask.id)}
-          onToggleIrregular={(isIrregular) =>
-            setTaskIrregular(openTask.id, isIrregular)
-          }
-          onConvertToRoutine={() => {
-            setConvertingTaskId(openTask.id);
-            setOpenTaskId(null);
-          }}
-          onClose={() => setOpenTaskId(null)}
         />
       )}
 

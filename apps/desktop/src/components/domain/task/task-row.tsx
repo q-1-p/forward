@@ -1,68 +1,69 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { statusOf, toTimeInputValue } from "@task/app-core";
 import type { Task } from "@task/domain";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TaskStatusIcon } from "./task-status-icon";
 
-function GripIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <path
-        d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-// 見積・実績の列は分だけを出す（列見出しに単位を書いてあるため）
+// 実績の列は分だけを出す（列見出しに単位を書いてあるため）
 const minutesText = (minutes: number | null) =>
   minutes === null ? "--" : String(Math.round(minutes));
 
-// 行の中でそのまま編集できる時刻セル。確定はフォーカスを外したときだけ
-function TimeCell({
-  iso,
+// 行の中でそのまま編集できるセル。確定はフォーカスを外したときだけ
+function InlineCell({
+  type,
+  value,
   label,
+  className,
+  placeholder,
   min,
   max,
   disabled = false,
+  focusOnMount = false,
   onCommit,
+  onEnd,
 }: {
-  iso: string | null;
+  type: "text" | "time" | "number";
+  value: string;
   label: string;
+  className: string;
+  placeholder?: string;
   min?: string;
   max?: string;
   disabled?: boolean;
-  onCommit: (time: string) => void;
+  focusOnMount?: boolean;
+  onCommit: (value: string) => void;
+  onEnd?: () => void;
 }) {
-  const current = toTimeInputValue(iso);
-  const [draft, setDraft] = useState(current);
+  const [draft, setDraft] = useState(value);
 
   // ドラッグ並べ替えやサーバ同期で値が変わったら追従する
-  useEffect(() => setDraft(current), [current]);
+  useEffect(() => setDraft(value), [value]);
 
   return (
     <input
-      type="time"
-      className="task-row__time"
+      ref={focusOnMount ? (node) => node?.select() : undefined}
+      type={type}
+      className={className}
       aria-label={label}
       value={draft}
+      placeholder={placeholder}
       min={min}
       max={max}
       disabled={disabled}
       onChange={(event) => setDraft(event.target.value)}
       onKeyDown={(event) => {
         if (event.key === "Enter") event.currentTarget.blur();
-        if (event.key === "Escape") setDraft(current);
+        if (event.key === "Escape") {
+          setDraft(value);
+          onEnd?.();
+        }
       }}
       onBlur={(event) => {
-        if (draft === current) return;
-        // 開始と終了が逆転する値（min/max違反）は書き戻さず元に戻す
+        onEnd?.();
+        if (draft === value) return;
+        // 開始と終了の逆転や負の見積（min/max違反）は書き戻さず元に戻す
         if (!event.currentTarget.checkValidity()) {
-          setDraft(current);
+          setDraft(value);
           return;
         }
         onCommit(draft);
@@ -79,8 +80,12 @@ export function TaskRow({
   overlay = false,
   onStart,
   onFinish,
+  onChangeTitle,
+  onChangeEstimate,
   onChangeTime,
-  onOpenDetail,
+  onToggleIrregular,
+  onConvertToRoutine,
+  onDelete,
 }: {
   task: Task;
   actualMinutes: number | null;
@@ -89,15 +94,18 @@ export function TaskRow({
   overlay?: boolean;
   onStart: () => void;
   onFinish: () => void;
+  onChangeTitle: (title: string) => void;
+  onChangeEstimate: (minutes: number) => void;
   onChangeTime: (field: "startedAt" | "finishedAt", time: string) => void;
-  onOpenDetail: () => void;
+  onToggleIrregular: (isIrregular: boolean) => void;
+  onConvertToRoutine: () => void;
+  onDelete: () => void;
 }) {
   const status = statusOf(task);
-  const {
-    attributes,
-    listeners,
-    setNodeRef: setDragRef,
-  } = useDraggable({ id: task.id });
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const [isEditingTitle, setIsEditingTitle] = useState(false);
+  const pressedAt = useRef<{ x: number; y: number } | null>(null);
+  const { listeners, setNodeRef: setDragRef } = useDraggable({ id: task.id });
   const { setNodeRef: setDropRef } = useDroppable({
     id: task.id,
     disabled: isDragging,
@@ -108,19 +116,38 @@ export function TaskRow({
     if (status === "doing") onFinish();
   };
 
-  // 行のどこを掴んでも並び替えられる。ただしボタンと時刻入力は本来の操作を優先し、
-  // グリップは自前で listeners を持つので除外しても掴める
-  const rowListeners =
-    overlay || listeners === undefined
-      ? {}
-      : {
-          ...listeners,
-          onMouseDown: (event: React.MouseEvent) => {
-            if ((event.target as HTMLElement).closest("button, input") !== null)
-              return;
-            listeners.onMouseDown?.(event);
-          },
-        };
+  // 行のどこを掴んでも並び替えられる。ただしボタンと入力欄は本来の操作を優先する。
+  // クリックはタイトル編集、右クリックは行メニュー（削除・ルーチン化など）
+  const rowProps = overlay
+    ? {}
+    : {
+        ...listeners,
+        onMouseDown: (event: React.MouseEvent) => {
+          pressedAt.current = { x: event.clientX, y: event.clientY };
+          if ((event.target as HTMLElement).closest("button, input") !== null)
+            return;
+          listeners?.onMouseDown?.(event);
+        },
+        onClick: (event: React.MouseEvent) => {
+          // 並び替えのドラッグを終えた直後は編集に入らない
+          const from = pressedAt.current;
+          if (
+            from !== null &&
+            Math.abs(event.clientX - from.x) +
+              Math.abs(event.clientY - from.y) >
+              4
+          )
+            return;
+          if (
+            (event.target as HTMLElement).closest(".task-row__title") !== null
+          )
+            setIsEditingTitle(true);
+        },
+        onContextMenu: (event: React.MouseEvent) => {
+          event.preventDefault();
+          setMenuAt({ x: event.clientX, y: event.clientY });
+        },
+      };
 
   const startedAtTime = toTimeInputValue(task.startedAt);
   const finishedAtTime = toTimeInputValue(task.finishedAt);
@@ -135,6 +162,14 @@ export function TaskRow({
     .filter(Boolean)
     .join(" ");
 
+  const canMarkIrregular = task.routineId !== null && task.finishedAt !== null;
+
+  const handleDelete = () => {
+    setMenuAt(null);
+    if (!window.confirm("このタスクを削除しますか？")) return;
+    onDelete();
+  };
+
   return (
     <div
       ref={
@@ -146,7 +181,7 @@ export function TaskRow({
             }
       }
       className={className}
-      {...rowListeners}
+      {...rowProps}
     >
       <button
         type="button"
@@ -160,49 +195,109 @@ export function TaskRow({
         <TaskStatusIcon status={status} />
       </button>
 
+      {/* タイトルはクリックしたときだけ入力欄にする（行のドラッグを潰さないため） */}
       <span className="task-row__title">
-        {task.title === "" ? "(名称未設定)" : task.title}
+        {isEditingTitle ? (
+          <InlineCell
+            type="text"
+            value={task.title}
+            label="タスク名"
+            className="task-row__input task-row__input--title"
+            placeholder="(名称未設定)"
+            focusOnMount
+            onCommit={(title) => onChangeTitle(title.trim())}
+            onEnd={() => setIsEditingTitle(false)}
+          />
+        ) : (
+          <span className="task-row__title-text">
+            {task.title === "" ? "(名称未設定)" : task.title}
+          </span>
+        )}
         {task.isIrregular === true && (
           <span className="task-row__badge">イレギュラー</span>
         )}
       </span>
 
-      <TimeCell
-        iso={task.startedAt}
+      <InlineCell
+        type="time"
+        value={startedAtTime}
         label="開始時刻"
+        className="task-row__input task-row__input--num"
         max={finishedAtTime === "" ? undefined : finishedAtTime}
         onCommit={(time) => onChangeTime("startedAt", time)}
       />
-      <TimeCell
-        iso={task.finishedAt}
+      <InlineCell
+        type="time"
+        value={finishedAtTime}
         label="終了時刻"
+        className="task-row__input task-row__input--num"
         min={startedAtTime === "" ? undefined : startedAtTime}
         disabled={startedAtTime === ""}
         onCommit={(time) => onChangeTime("finishedAt", time)}
       />
-      <span className="task-row__cell">
-        {minutesText(task.estimatedMinutes)}
-      </span>
+      <InlineCell
+        type="number"
+        value={String(task.estimatedMinutes)}
+        label="見積(分)"
+        className="task-row__input task-row__input--num"
+        min="0"
+        onCommit={(minutes) => onChangeEstimate(Number(minutes) || 0)}
+      />
       <span className="task-row__cell">{minutesText(actualMinutes)}</span>
 
-      <button
-        type="button"
-        className="task-row__detail"
-        onClick={onOpenDetail}
-        aria-label="タスクの詳細"
-      >
-        ⋯
-      </button>
-
-      <button
-        type="button"
-        className="task-row__grip"
-        aria-label="ドラッグして並び替え"
-        {...(overlay ? {} : attributes)}
-        {...(overlay ? {} : listeners)}
-      >
-        <GripIcon />
-      </button>
+      {menuAt !== null && (
+        <>
+          {/* 外側のどこを押しても閉じる。document へのリスナ登録を省くため */}
+          <button
+            type="button"
+            className="task-row__menu-backdrop"
+            aria-label="メニューを閉じる"
+            onMouseDown={() => setMenuAt(null)}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              setMenuAt(null);
+            }}
+          />
+          <div
+            className="task-row__menu"
+            style={{ left: menuAt.x, top: menuAt.y }}
+          >
+            {canMarkIrregular && (
+              <button
+                type="button"
+                className="task-row__menu-item"
+                onClick={() => {
+                  onToggleIrregular(task.isIrregular !== true);
+                  setMenuAt(null);
+                }}
+              >
+                {task.isIrregular === true
+                  ? "イレギュラーを解除"
+                  : "イレギュラーとして記録"}
+              </button>
+            )}
+            {task.routineId === null && (
+              <button
+                type="button"
+                className="task-row__menu-item"
+                onClick={() => {
+                  onConvertToRoutine();
+                  setMenuAt(null);
+                }}
+              >
+                ルーチン化
+              </button>
+            )}
+            <button
+              type="button"
+              className="task-row__menu-item task-row__menu-item--danger"
+              onClick={handleDelete}
+            >
+              削除
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
