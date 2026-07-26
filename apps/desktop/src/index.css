@@ -13,7 +13,7 @@
   --danger: #d64545;
 
   /* タスク一覧の列幅。ヘッダー行と各タスク行で共有する */
-  --task-columns: 36px minmax(0, 1fr) 84px 84px 84px 84px 40px;
+  --task-columns: 36px minmax(0, 1fr) 84px 84px 84px 84px 28px 40px;
 
   color-scheme: light dark;
   font:

@@ -1,6 +1,7 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { formatTime, statusOf } from "@task/app-core";
+import { statusOf, toTimeInputValue } from "@task/app-core";
 import type { Task } from "@task/domain";
+import { useEffect, useState } from "react";
 import { TaskStatusIcon } from "./task-status-icon";
 
 function GripIcon() {
@@ -21,6 +22,55 @@ function GripIcon() {
 const minutesText = (minutes: number | null) =>
   minutes === null ? "--" : String(Math.round(minutes));
 
+// 行の中でそのまま編集できる時刻セル。確定はフォーカスを外したときだけ
+function TimeCell({
+  iso,
+  label,
+  min,
+  max,
+  disabled = false,
+  onCommit,
+}: {
+  iso: string | null;
+  label: string;
+  min?: string;
+  max?: string;
+  disabled?: boolean;
+  onCommit: (time: string) => void;
+}) {
+  const current = toTimeInputValue(iso);
+  const [draft, setDraft] = useState(current);
+
+  // ドラッグ並べ替えやサーバ同期で値が変わったら追従する
+  useEffect(() => setDraft(current), [current]);
+
+  return (
+    <input
+      type="time"
+      className="task-row__time"
+      aria-label={label}
+      value={draft}
+      min={min}
+      max={max}
+      disabled={disabled}
+      onChange={(event) => setDraft(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+        if (event.key === "Escape") setDraft(current);
+      }}
+      onBlur={(event) => {
+        if (draft === current) return;
+        // 開始と終了が逆転する値（min/max違反）は書き戻さず元に戻す
+        if (!event.currentTarget.checkValidity()) {
+          setDraft(current);
+          return;
+        }
+        onCommit(draft);
+      }}
+    />
+  );
+}
+
 export function TaskRow({
   task,
   actualMinutes,
@@ -29,6 +79,7 @@ export function TaskRow({
   overlay = false,
   onStart,
   onFinish,
+  onChangeTime,
   onOpenDetail,
 }: {
   task: Task;
@@ -38,6 +89,7 @@ export function TaskRow({
   overlay?: boolean;
   onStart: () => void;
   onFinish: () => void;
+  onChangeTime: (field: "startedAt" | "finishedAt", time: string) => void;
   onOpenDetail: () => void;
 }) {
   const status = statusOf(task);
@@ -55,6 +107,9 @@ export function TaskRow({
     if (status === "todo") onStart();
     if (status === "doing") onFinish();
   };
+
+  const startedAtTime = toTimeInputValue(task.startedAt);
+  const finishedAtTime = toTimeInputValue(task.finishedAt);
 
   const className = [
     "task-row",
@@ -90,19 +145,39 @@ export function TaskRow({
         <TaskStatusIcon status={status} />
       </button>
 
-      <button type="button" className="task-row__title" onClick={onOpenDetail}>
+      <span className="task-row__title">
         {task.title === "" ? "(名称未設定)" : task.title}
         {task.isIrregular === true && (
           <span className="task-row__badge">イレギュラー</span>
         )}
-      </button>
+      </span>
 
-      <span className="task-row__cell">{formatTime(task.startedAt)}</span>
-      <span className="task-row__cell">{formatTime(task.finishedAt)}</span>
+      <TimeCell
+        iso={task.startedAt}
+        label="開始時刻"
+        max={finishedAtTime === "" ? undefined : finishedAtTime}
+        onCommit={(time) => onChangeTime("startedAt", time)}
+      />
+      <TimeCell
+        iso={task.finishedAt}
+        label="終了時刻"
+        min={startedAtTime === "" ? undefined : startedAtTime}
+        disabled={startedAtTime === ""}
+        onCommit={(time) => onChangeTime("finishedAt", time)}
+      />
       <span className="task-row__cell">
         {minutesText(task.estimatedMinutes)}
       </span>
       <span className="task-row__cell">{minutesText(actualMinutes)}</span>
+
+      <button
+        type="button"
+        className="task-row__detail"
+        onClick={onOpenDetail}
+        aria-label="タスクの詳細"
+      >
+        ⋯
+      </button>
 
       <button
         type="button"

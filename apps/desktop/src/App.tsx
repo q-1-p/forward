@@ -1,6 +1,7 @@
 import {
   api,
   clearToken,
+  combineDateAndTime,
   getToken,
   setToken,
   todayString,
@@ -9,7 +10,7 @@ import {
   useTasks,
   useTodaySections,
 } from "@task/app-core";
-import type { Task } from "@task/domain";
+import { DailySection, type Task } from "@task/domain";
 import { useState } from "react";
 import "./App.css";
 import {
@@ -91,6 +92,41 @@ function Main() {
       .catch(console.error);
   };
 
+  // 一覧の時刻セルを直接編集したときの保存。詳細ダイアログと同じ規則で揃える
+  const changeTaskTime = (
+    taskId: Task["id"],
+    field: "startedAt" | "finishedAt",
+    time: string,
+  ) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (task === undefined) return;
+
+    const baseDate =
+      dailySections.find((ds) => ds.id === task.dailySectionId)?.date ?? date;
+    const value = time === "" ? null : combineDateAndTime(baseDate, time);
+    const startedAt = field === "startedAt" ? value : task.startedAt;
+    // 開始を消したら終了も消す
+    const finishedAt =
+      field === "finishedAt"
+        ? value
+        : startedAt === null
+          ? null
+          : task.finishedAt;
+    // 開始時刻を変えたら、その時刻が属するセクションへ自動で移す
+    const matched =
+      field === "startedAt" && time !== ""
+        ? DailySection.findForTime(dailySections, time)
+        : undefined;
+
+    updateTaskDetails(taskId, {
+      title: task.title,
+      estimatedMinutes: task.estimatedMinutes,
+      dailySectionId: matched?.id ?? task.dailySectionId,
+      startedAt,
+      finishedAt,
+    });
+  };
+
   // 完了は即時記録。「イレギュラー」の申告はタスク詳細の別動線で行う
   const requestFinishTask = (taskId: Task["id"]) => {
     const task = tasks.find((t) => t.id === taskId);
@@ -120,6 +156,7 @@ function Main() {
             onAddTask={() => setIsAdding(true)}
             onStartTask={startTask}
             onFinishTask={requestFinishTask}
+            onChangeTaskTime={changeTaskTime}
             onOpenTask={setOpenTaskId}
             onMoveTask={moveTask}
           />

@@ -49,6 +49,7 @@ export function TodayPage({
   onAddTask,
   onStartTask,
   onFinishTask,
+  onChangeTaskTime,
   onOpenTask,
   onMoveTask,
 }: {
@@ -60,6 +61,11 @@ export function TodayPage({
   onAddTask: () => void;
   onStartTask: (taskId: Task["id"]) => void;
   onFinishTask: (taskId: Task["id"]) => void;
+  onChangeTaskTime: (
+    taskId: Task["id"],
+    field: "startedAt" | "finishedAt",
+    time: string,
+  ) => void;
   onOpenTask: (taskId: Task["id"]) => void;
   onMoveTask: (
     taskId: Task["id"],
@@ -237,6 +243,7 @@ export function TodayPage({
                 shift={shift}
                 onStartTask={onStartTask}
                 onFinishTask={onFinishTask}
+                onChangeTaskTime={onChangeTaskTime}
                 onOpenTask={onOpenTask}
               />
             );
@@ -252,6 +259,7 @@ export function TodayPage({
             overlay
             onStart={() => {}}
             onFinish={() => {}}
+            onChangeTime={() => {}}
             onOpenDetail={() => {}}
           />
         )}

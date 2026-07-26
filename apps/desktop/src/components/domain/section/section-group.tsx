@@ -11,6 +11,7 @@ export function SectionGroup({
   shift,
   onStartTask,
   onFinishTask,
+  onChangeTaskTime,
   onOpenTask,
 }: {
   section: Section;
@@ -21,6 +22,11 @@ export function SectionGroup({
   shift: { overId: Task["id"]; direction: "up" | "down" } | null;
   onStartTask: (taskId: Task["id"]) => void;
   onFinishTask: (taskId: Task["id"]) => void;
+  onChangeTaskTime: (
+    taskId: Task["id"],
+    field: "startedAt" | "finishedAt",
+    time: string,
+  ) => void;
   onOpenTask: (taskId: Task["id"]) => void;
 }) {
   const { setNodeRef } = useDroppable({ id: `section:${dailySectionId}` });
@@ -46,6 +52,7 @@ export function SectionGroup({
           <span>見積(分)</span>
           <span>実績(分)</span>
           <span />
+          <span />
         </div>
 
         <div className="section-group__tasks" ref={setNodeRef}>
@@ -63,6 +70,9 @@ export function SectionGroup({
                 }
                 onStart={() => onStartTask(task.id)}
                 onFinish={() => onFinishTask(task.id)}
+                onChangeTime={(field, time) =>
+                  onChangeTaskTime(task.id, field, time)
+                }
                 onOpenDetail={() => onOpenTask(task.id)}
               />
             ))
