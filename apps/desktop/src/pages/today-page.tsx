@@ -49,8 +49,12 @@ export function TodayPage({
   onAddTask,
   onStartTask,
   onFinishTask,
+  onChangeTaskTitle,
+  onChangeTaskEstimate,
   onChangeTaskTime,
-  onOpenTask,
+  onToggleTaskIrregular,
+  onConvertTaskToRoutine,
+  onDeleteTask,
   onMoveTask,
 }: {
   date: string;
@@ -61,12 +65,16 @@ export function TodayPage({
   onAddTask: () => void;
   onStartTask: (taskId: Task["id"]) => void;
   onFinishTask: (taskId: Task["id"]) => void;
+  onChangeTaskTitle: (taskId: Task["id"], title: string) => void;
+  onChangeTaskEstimate: (taskId: Task["id"], minutes: number) => void;
   onChangeTaskTime: (
     taskId: Task["id"],
     field: "startedAt" | "finishedAt",
     time: string,
   ) => void;
-  onOpenTask: (taskId: Task["id"]) => void;
+  onToggleTaskIrregular: (taskId: Task["id"], isIrregular: boolean) => void;
+  onConvertTaskToRoutine: (taskId: Task["id"]) => void;
+  onDeleteTask: (taskId: Task["id"]) => void;
   onMoveTask: (
     taskId: Task["id"],
     toDailySectionId: Task["dailySectionId"],
@@ -243,8 +251,12 @@ export function TodayPage({
                 shift={shift}
                 onStartTask={onStartTask}
                 onFinishTask={onFinishTask}
+                onChangeTaskTitle={onChangeTaskTitle}
+                onChangeTaskEstimate={onChangeTaskEstimate}
                 onChangeTaskTime={onChangeTaskTime}
-                onOpenTask={onOpenTask}
+                onToggleTaskIrregular={onToggleTaskIrregular}
+                onConvertTaskToRoutine={onConvertTaskToRoutine}
+                onDeleteTask={onDeleteTask}
               />
             );
           })}
@@ -259,8 +271,12 @@ export function TodayPage({
             overlay
             onStart={() => {}}
             onFinish={() => {}}
+            onChangeTitle={() => {}}
+            onChangeEstimate={() => {}}
             onChangeTime={() => {}}
-            onOpenDetail={() => {}}
+            onToggleIrregular={() => {}}
+            onConvertToRoutine={() => {}}
+            onDelete={() => {}}
           />
         )}
       </DragOverlay>

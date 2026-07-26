@@ -11,8 +11,12 @@ export function SectionGroup({
   shift,
   onStartTask,
   onFinishTask,
+  onChangeTaskTitle,
+  onChangeTaskEstimate,
   onChangeTaskTime,
-  onOpenTask,
+  onToggleTaskIrregular,
+  onConvertTaskToRoutine,
+  onDeleteTask,
 }: {
   section: Section;
   dailySectionId: DailySection["id"];
@@ -22,12 +26,16 @@ export function SectionGroup({
   shift: { overId: Task["id"]; direction: "up" | "down" } | null;
   onStartTask: (taskId: Task["id"]) => void;
   onFinishTask: (taskId: Task["id"]) => void;
+  onChangeTaskTitle: (taskId: Task["id"], title: string) => void;
+  onChangeTaskEstimate: (taskId: Task["id"], minutes: number) => void;
   onChangeTaskTime: (
     taskId: Task["id"],
     field: "startedAt" | "finishedAt",
     time: string,
   ) => void;
-  onOpenTask: (taskId: Task["id"]) => void;
+  onToggleTaskIrregular: (taskId: Task["id"], isIrregular: boolean) => void;
+  onConvertTaskToRoutine: (taskId: Task["id"]) => void;
+  onDeleteTask: (taskId: Task["id"]) => void;
 }) {
   const { setNodeRef } = useDroppable({ id: `section:${dailySectionId}` });
 
@@ -51,8 +59,6 @@ export function SectionGroup({
           <span>終了</span>
           <span>見積(分)</span>
           <span>実績(分)</span>
-          <span />
-          <span />
         </div>
 
         <div className="section-group__tasks" ref={setNodeRef}>
@@ -70,10 +76,18 @@ export function SectionGroup({
                 }
                 onStart={() => onStartTask(task.id)}
                 onFinish={() => onFinishTask(task.id)}
+                onChangeTitle={(title) => onChangeTaskTitle(task.id, title)}
+                onChangeEstimate={(minutes) =>
+                  onChangeTaskEstimate(task.id, minutes)
+                }
                 onChangeTime={(field, time) =>
                   onChangeTaskTime(task.id, field, time)
                 }
-                onOpenDetail={() => onOpenTask(task.id)}
+                onToggleIrregular={(isIrregular) =>
+                  onToggleTaskIrregular(task.id, isIrregular)
+                }
+                onConvertToRoutine={() => onConvertTaskToRoutine(task.id)}
+                onDelete={() => onDeleteTask(task.id)}
               />
             ))
           )}
