@@ -1,7 +1,6 @@
 import { Routine, type RoutineFrequency, Task } from "@task/domain";
 import { Hono } from "hono";
 import {
-  frequencyToColumns,
   type RoutineRow,
   type TaskRow,
   toRoutine,
@@ -29,9 +28,9 @@ type RoutineBody = {
 routines.post("/", async (c) => {
   const body = await c.req.json<RoutineBody>();
   const id = crypto.randomUUID();
-  const { type, daysOfWeek } = frequencyToColumns(body.frequency);
+  const frequency = JSON.stringify(body.frequency);
   await c.env.DB.prepare(
-    "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency_type, frequency_days_of_week) VALUES (?, ?, ?, ?, ?, ?, ?)",
+    "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency) VALUES (?, ?, ?, ?, ?, ?)",
   )
     .bind(
       id,
@@ -39,8 +38,7 @@ routines.post("/", async (c) => {
       body.name,
       body.estimatedMinutes,
       body.scheduledStartTime,
-      type,
-      daysOfWeek,
+      frequency,
     )
     .run();
   return c.json(
@@ -50,8 +48,7 @@ routines.post("/", async (c) => {
       name: body.name,
       estimated_minutes: body.estimatedMinutes,
       scheduled_start_time: body.scheduledStartTime,
-      frequency_type: type,
-      frequency_days_of_week: daysOfWeek,
+      frequency,
     }),
     201,
   );
@@ -65,29 +62,23 @@ routines.patch("/:id", async (c) => {
     .first<RoutineRow>();
   if (row === null) return c.json({ error: "not found" }, 404);
 
-  const { type, daysOfWeek } = body.frequency
-    ? frequencyToColumns(body.frequency)
-    : { type: row.frequency_type, daysOfWeek: row.frequency_days_of_week };
-
   const updated: RoutineRow = {
     id: row.id,
     section_id: body.sectionId ?? row.section_id,
     name: body.name ?? row.name,
     estimated_minutes: body.estimatedMinutes ?? row.estimated_minutes,
     scheduled_start_time: body.scheduledStartTime ?? row.scheduled_start_time,
-    frequency_type: type,
-    frequency_days_of_week: daysOfWeek,
+    frequency: body.frequency ? JSON.stringify(body.frequency) : row.frequency,
   };
   await c.env.DB.prepare(
-    "UPDATE routines SET section_id = ?, name = ?, estimated_minutes = ?, scheduled_start_time = ?, frequency_type = ?, frequency_days_of_week = ? WHERE id = ?",
+    "UPDATE routines SET section_id = ?, name = ?, estimated_minutes = ?, scheduled_start_time = ?, frequency = ? WHERE id = ?",
   )
     .bind(
       updated.section_id,
       updated.name,
       updated.estimated_minutes,
       updated.scheduled_start_time,
-      updated.frequency_type,
-      updated.frequency_days_of_week,
+      updated.frequency,
       updated.id,
     )
     .run();

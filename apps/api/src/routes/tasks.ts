@@ -1,12 +1,7 @@
 import type { RoutineFrequency } from "@task/domain";
 import { Hono } from "hono";
 import { generateRoutineTasks } from "../db/generate-routine-tasks.js";
-import {
-  frequencyToColumns,
-  type TaskRow,
-  toRoutine,
-  toTask,
-} from "../db/rows.js";
+import { type TaskRow, toRoutine, toTask } from "../db/rows.js";
 import type { Env } from "../index.js";
 
 export const tasks = new Hono<{ Bindings: Env }>();
@@ -282,19 +277,18 @@ tasks.post("/:id/convert-to-routine", async (c) => {
   }
 
   const routineId = crypto.randomUUID();
-  const { type, daysOfWeek } = frequencyToColumns(body.frequency);
+  const frequency = JSON.stringify(body.frequency);
 
   await c.env.DB.batch([
     c.env.DB.prepare(
-      "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency_type, frequency_days_of_week) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency) VALUES (?, ?, ?, ?, ?, ?)",
     ).bind(
       routineId,
       dailySection.section_id,
       body.name,
       body.estimatedMinutes,
       body.scheduledStartTime,
-      type,
-      daysOfWeek,
+      frequency,
     ),
     c.env.DB.prepare("UPDATE tasks SET routine_id = ? WHERE id = ?").bind(
       routineId,
@@ -310,8 +304,7 @@ tasks.post("/:id/convert-to-routine", async (c) => {
         name: body.name,
         estimated_minutes: body.estimatedMinutes,
         scheduled_start_time: body.scheduledStartTime,
-        frequency_type: type,
-        frequency_days_of_week: daysOfWeek,
+        frequency,
       }),
       task: toTask({ ...row, routine_id: routineId }),
     },

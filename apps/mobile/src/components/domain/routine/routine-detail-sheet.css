@@ -81,35 +81,6 @@
   color: var(--text-primary);
 }
 
-.routine-detail-sheet__frequency-toggle {
-  display: flex;
-  gap: 8px;
-}
-
-.routine-detail-sheet__frequency-toggle button {
-  flex: 1;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 8px;
-  background: var(--surface-muted);
-  color: var(--text-secondary);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.routine-detail-sheet__frequency-toggle
-  button.routine-detail-sheet__frequency-toggle--active {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: var(--accent);
-}
-
-.routine-detail-sheet__hint {
-  margin: 0;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
 .routine-detail-sheet__submit {
   border: none;
   border-radius: 8px;

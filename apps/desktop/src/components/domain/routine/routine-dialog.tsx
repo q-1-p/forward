@@ -1,8 +1,8 @@
 import { api, formatMinutes } from "@task/app-core";
 import { type Routine, RoutineFrequency } from "@task/domain";
 import { type FormEvent, useEffect, useState } from "react";
-import { DayOfWeekPicker } from "../../base/day-of-week-picker";
 import { Modal } from "../../base/modal";
+import { RoutineFrequencyPicker } from "./routine-frequency-picker";
 
 type RoutineStats = {
   averageMinutes: number | null;
@@ -39,13 +39,8 @@ export function RoutineDialog({
   const [scheduledStartTime, setScheduledStartTime] = useState(
     routine?.scheduledStartTime ?? "07:00",
   );
-  const [frequencyType, setFrequencyType] = useState<"daily" | "weekly">(
-    routine?.frequency.type ?? "daily",
-  );
-  const [selectedDays, setSelectedDays] = useState<number[]>(
-    routine?.frequency.type === "weekly"
-      ? [...routine.frequency.daysOfWeek]
-      : [],
+  const [frequency, setFrequency] = useState<RoutineFrequency>(
+    routine?.frequency ?? RoutineFrequency.daily(),
   );
   const [stats, setStats] = useState<RoutineStats | null>(null);
 
@@ -55,19 +50,13 @@ export function RoutineDialog({
     api.getRoutineStats(routineId).then(setStats).catch(console.error);
   }, [routineId]);
 
-  const canSubmit = frequencyType === "daily" || selectedDays.length > 0;
-
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!canSubmit) return;
     onSave({
       name: name.trim(),
       estimatedMinutes: Number(estimatedMinutes) || 0,
       scheduledStartTime,
-      frequency:
-        frequencyType === "daily"
-          ? RoutineFrequency.daily()
-          : RoutineFrequency.weekly(selectedDays),
+      frequency,
     });
     onClose();
   };
@@ -118,31 +107,7 @@ export function RoutineDialog({
           />
         </label>
 
-        <div className="modal-form__toggle">
-          <button
-            type="button"
-            aria-pressed={frequencyType === "daily"}
-            onClick={() => setFrequencyType("daily")}
-          >
-            毎日
-          </button>
-          <button
-            type="button"
-            aria-pressed={frequencyType === "weekly"}
-            onClick={() => setFrequencyType("weekly")}
-          >
-            曜日指定
-          </button>
-        </div>
-
-        {frequencyType === "weekly" && (
-          <>
-            <DayOfWeekPicker value={selectedDays} onChange={setSelectedDays} />
-            {selectedDays.length === 0 && (
-              <p className="modal-form__hint">曜日を1つ以上選択してください</p>
-            )}
-          </>
-        )}
+        <RoutineFrequencyPicker value={frequency} onChange={setFrequency} />
 
         <div className="modal-form__actions">
           {onDelete !== undefined && (
@@ -164,7 +129,6 @@ export function RoutineDialog({
           <button
             type="submit"
             className="modal-form__button modal-form__button--primary"
-            disabled={!canSubmit}
           >
             {routine === undefined ? "追加" : "保存"}
           </button>

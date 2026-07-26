@@ -19,6 +19,59 @@ test("weeklyは範囲外の曜日を拒否する", () => {
   assert.throws(() => RoutineFrequency.weekly([7]));
 });
 
+test("intervalは不正な間隔・開始日を拒否する", () => {
+  assert.throws(() => RoutineFrequency.interval(0, "2026-07-26"));
+  assert.throws(() => RoutineFrequency.interval(3, "2026/07/26"));
+});
+
+test("monthlyByWeekはweek=0や範囲外の曜日を拒否する", () => {
+  assert.throws(() => RoutineFrequency.monthlyByWeek(0, 1));
+  assert.throws(() => RoutineFrequency.monthlyByWeek(2, 7));
+});
+
+test("matches: dailyは常に該当、weeklyは曜日一致で判定する", () => {
+  // 2026-07-27は月曜
+  assert.equal(
+    RoutineFrequency.matches(RoutineFrequency.daily(), "2026-07-27"),
+    true,
+  );
+  assert.equal(
+    RoutineFrequency.matches(RoutineFrequency.weekly([1]), "2026-07-27"),
+    true,
+  );
+  assert.equal(
+    RoutineFrequency.matches(RoutineFrequency.weekly([1]), "2026-07-28"),
+    false,
+  );
+});
+
+test("matches: intervalは開始日起点で間隔日ごとに該当し、開始日より前は該当しない", () => {
+  const freq = RoutineFrequency.interval(3, "2026-07-26");
+  assert.equal(RoutineFrequency.matches(freq, "2026-07-26"), true);
+  assert.equal(RoutineFrequency.matches(freq, "2026-07-27"), false);
+  assert.equal(RoutineFrequency.matches(freq, "2026-07-29"), true);
+  assert.equal(RoutineFrequency.matches(freq, "2026-08-01"), true);
+  assert.equal(RoutineFrequency.matches(freq, "2026-07-23"), false);
+});
+
+test("matches: monthlyByDateは月末を超える指定を月末に丸める", () => {
+  const freq = RoutineFrequency.monthlyByDate(31);
+  assert.equal(RoutineFrequency.matches(freq, "2026-07-31"), true);
+  assert.equal(RoutineFrequency.matches(freq, "2026-02-28"), true);
+  assert.equal(RoutineFrequency.matches(freq, "2026-02-27"), false);
+});
+
+test("matches: monthlyByWeekは第N曜日と最終曜日を判定する", () => {
+  // 2026-07: 月曜は 6, 13, 20, 27
+  const second = RoutineFrequency.monthlyByWeek(2, 1);
+  assert.equal(RoutineFrequency.matches(second, "2026-07-13"), true);
+  assert.equal(RoutineFrequency.matches(second, "2026-07-20"), false);
+
+  const last = RoutineFrequency.monthlyByWeek(-1, 1);
+  assert.equal(RoutineFrequency.matches(last, "2026-07-27"), true);
+  assert.equal(RoutineFrequency.matches(last, "2026-07-20"), false);
+});
+
 test("equalsはdaily同士は常にtrue、weeklyは日付集合で比較する", () => {
   assert.equal(
     RoutineFrequency.equals(RoutineFrequency.daily(), RoutineFrequency.daily()),

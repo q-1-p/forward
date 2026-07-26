@@ -1,6 +1,6 @@
 import { RoutineFrequency } from "@task/domain";
 import { type FormEvent, useState } from "react";
-import { DayOfWeekPicker } from "../../base/day-of-week-picker";
+import { RoutineFrequencyPicker } from "./routine-frequency-picker";
 import "./routine-add-sheet.css";
 
 export function RoutineAddSheet({
@@ -26,20 +26,12 @@ export function RoutineAddSheet({
       : String(initialEstimatedMinutes),
   );
   const [scheduledStartTime, setScheduledStartTime] = useState("07:00");
-  const [frequencyType, setFrequencyType] = useState<"daily" | "weekly">(
-    "daily",
+  const [frequency, setFrequency] = useState<RoutineFrequency>(
+    RoutineFrequency.daily(),
   );
-  const [selectedDays, setSelectedDays] = useState<number[]>([]);
-
-  const canSubmit = frequencyType === "daily" || selectedDays.length > 0;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!canSubmit) return;
-    const frequency =
-      frequencyType === "daily"
-        ? RoutineFrequency.daily()
-        : RoutineFrequency.weekly(selectedDays);
     onSubmit({
       name: name.trim(),
       estimatedMinutes: Number(estimatedMinutes) || 0,
@@ -97,47 +89,9 @@ export function RoutineAddSheet({
           />
         </label>
 
-        <div className="routine-add-sheet__frequency-toggle">
-          <button
-            type="button"
-            className={
-              frequencyType === "daily"
-                ? "routine-add-sheet__frequency-toggle--active"
-                : ""
-            }
-            onClick={() => setFrequencyType("daily")}
-          >
-            毎日
-          </button>
-          <button
-            type="button"
-            className={
-              frequencyType === "weekly"
-                ? "routine-add-sheet__frequency-toggle--active"
-                : ""
-            }
-            onClick={() => setFrequencyType("weekly")}
-          >
-            曜日指定
-          </button>
-        </div>
+        <RoutineFrequencyPicker value={frequency} onChange={setFrequency} />
 
-        {frequencyType === "weekly" && (
-          <>
-            <DayOfWeekPicker value={selectedDays} onChange={setSelectedDays} />
-            {selectedDays.length === 0 && (
-              <p className="routine-add-sheet__hint">
-                曜日を1つ以上選択してください
-              </p>
-            )}
-          </>
-        )}
-
-        <button
-          type="submit"
-          className="routine-add-sheet__submit"
-          disabled={!canSubmit}
-        >
+        <button type="submit" className="routine-add-sheet__submit">
           追加
         </button>
       </form>
