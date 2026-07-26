@@ -1,7 +1,6 @@
+import { api, formatMinutes } from "@task/app-core";
 import { type Routine, RoutineFrequency } from "@task/domain";
 import { type FormEvent, useEffect, useState } from "react";
-import { api } from "../../../lib/api";
-import { formatMinutes } from "../../../lib/format";
 import { DayOfWeekPicker } from "../../base/day-of-week-picker";
 import "./routine-detail-sheet.css";
 

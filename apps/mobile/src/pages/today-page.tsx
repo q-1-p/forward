@@ -10,17 +10,17 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
+import {
+  addDays,
+  estimatedFinishAt,
+  formatDateLabel,
+  formatTime,
+  parseDateString,
+} from "@task/app-core";
 import { type DailySection, type Section, Task } from "@task/domain";
 import { useState } from "react";
 import { SectionGroup } from "../components/domain/section/section-group";
 import { TaskRow } from "../components/domain/task/task-row";
-import {
-  addDays,
-  formatDateLabel,
-  formatTime,
-  parseDateString,
-} from "../lib/format";
-import { estimatedFinishAt } from "../lib/schedule";
 import "./today-page.css";
 
 type DragShift = { overId: Task["id"]; direction: "up" | "down" } | null;

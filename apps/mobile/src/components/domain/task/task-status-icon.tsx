@@ -1,4 +1,4 @@
-import type { TaskStatus } from "../../../lib/task-status";
+import type { TaskStatus } from "@task/app-core";
 
 function PlayIcon() {
   return (

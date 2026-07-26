@@ -1,5 +1,5 @@
+import { formatFrequency, formatMinutes } from "@task/app-core";
 import type { Routine } from "@task/domain";
-import { formatFrequency, formatMinutes } from "../../../lib/format";
 
 export function RoutineRow({
   routine,

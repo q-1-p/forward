@@ -25,6 +25,10 @@
       "name": "@task/desktop",
       "version": "0.0.0",
       "dependencies": {
+        "@dnd-kit/core": "^6.3.1",
+        "@task/api-client": "workspace:*",
+        "@task/app-core": "workspace:*",
+        "@task/domain": "workspace:*",
         "react": "^19.2.7",
         "react-dom": "^19.2.7",
       },
@@ -43,6 +47,7 @@
       "dependencies": {
         "@dnd-kit/core": "^6.3.1",
         "@task/api-client": "workspace:*",
+        "@task/app-core": "workspace:*",
         "@task/domain": "workspace:*",
         "react": "^19.2.7",
         "react-dom": "^19.2.7",
@@ -61,6 +66,18 @@
       "version": "0.0.0",
       "dependencies": {
         "@task/domain": "workspace:*",
+      },
+    },
+    "packages/app-core": {
+      "name": "@task/app-core",
+      "version": "0.0.0",
+      "dependencies": {
+        "@task/api-client": "workspace:*",
+        "@task/domain": "workspace:*",
+        "react": "^19.2.7",
+      },
+      "devDependencies": {
+        "@types/react": "^19.2.17",
       },
     },
     "packages/domain": {
@@ -277,6 +294,8 @@
     "@task/api": ["@task/api@workspace:apps/api"],
 
     "@task/api-client": ["@task/api-client@workspace:packages/api-client"],
+
+    "@task/app-core": ["@task/app-core@workspace:packages/app-core"],
 
     "@task/desktop": ["@task/desktop@workspace:apps/desktop"],
 

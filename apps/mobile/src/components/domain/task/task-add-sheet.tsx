@@ -1,9 +1,8 @@
 import type { TaskSuggestion } from "@task/api-client";
+import { toTimeInputValue, useTaskSuggestions } from "@task/app-core";
 import type { Section } from "@task/domain";
 import { DailySection } from "@task/domain";
 import { type FormEvent, useState } from "react";
-import { useTaskSuggestions } from "../../../hooks/use-task-suggestions";
-import { toTimeInputValue } from "../../../lib/format";
 import "./task-add-sheet.css";
 
 export function TaskAddSheet({

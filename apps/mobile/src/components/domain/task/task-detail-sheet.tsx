@@ -1,12 +1,12 @@
-import { DailySection, type Section, Task } from "@task/domain";
-import { type FormEvent, useState } from "react";
 import {
   combineDateAndTime,
   formatMinutes,
+  statusOf,
   todayString,
   toTimeInputValue,
-} from "../../../lib/format";
-import { statusOf } from "../../../lib/task-status";
+} from "@task/app-core";
+import { DailySection, type Section, Task } from "@task/domain";
+import { type FormEvent, useState } from "react";
 import { TaskStatusIcon } from "./task-status-icon";
 import "./task-detail-sheet.css";
 
