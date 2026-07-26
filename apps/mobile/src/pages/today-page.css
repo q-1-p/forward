@@ -97,8 +97,13 @@
   transition: transform 150ms ease;
 }
 
+/* 長押しが成立して掴めた合図。暗く沈めつつ拡大と影で持ち上げ、
+   暗色テーマでは背景に埋もれるためアクセント枠でも示す */
 .task-row--overlay {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  filter: brightness(0.85);
+  transform: scale(1.03);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 35%);
+  outline: 2px solid var(--accent);
   cursor: grabbing;
 }
 
