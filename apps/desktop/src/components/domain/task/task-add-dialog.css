@@ -1,0 +1,43 @@
+.task-add-dialog__title-wrap {
+  position: relative;
+}
+
+.task-add-dialog__suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  max-height: 200px;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 12px 24px rgb(0 0 0 / 20%);
+  list-style: none;
+  overflow-y: auto;
+}
+
+.task-add-dialog__suggestions button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-add-dialog__suggestions button:hover {
+  background: var(--surface-muted);
+}
+
+.task-add-dialog__suggestion-minutes {
+  flex: none;
+  color: var(--text-muted);
+}

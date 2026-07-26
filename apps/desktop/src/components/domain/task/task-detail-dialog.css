@@ -1,0 +1,28 @@
+.task-detail-dialog__name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.task-detail-dialog__name-row > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-secondary);
+}
+
+.task-detail-dialog__name-row > span.task-detail-dialog__status--doing {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.task-detail-dialog__name-row > span.task-detail-dialog__status--done {
+  border-color: transparent;
+  color: var(--success);
+}

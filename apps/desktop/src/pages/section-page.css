@@ -1,0 +1,14 @@
+.section-page__table {
+  max-width: 520px;
+}
+
+.section-page__table .data-table__head,
+.section-page__table .data-table__row {
+  grid-template-columns: minmax(0, 1fr) 100px;
+}
+
+.section-page__name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

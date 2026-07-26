@@ -1,0 +1,118 @@
+import { useDraggable, useDroppable } from "@dnd-kit/core";
+import { formatTime, statusOf } from "@task/app-core";
+import type { Task } from "@task/domain";
+import { TaskStatusIcon } from "./task-status-icon";
+
+function GripIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path
+        d="M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+// 見積・実績の列は分だけを出す（列見出しに単位を書いてあるため）
+const minutesText = (minutes: number | null) =>
+  minutes === null ? "--" : String(Math.round(minutes));
+
+export function TaskRow({
+  task,
+  actualMinutes,
+  isDragging = false,
+  shiftDirection = null,
+  overlay = false,
+  onStart,
+  onFinish,
+  onOpenDetail,
+}: {
+  task: Task;
+  actualMinutes: number | null;
+  isDragging?: boolean;
+  shiftDirection?: "up" | "down" | null;
+  overlay?: boolean;
+  onStart: () => void;
+  onFinish: () => void;
+  onOpenDetail: () => void;
+}) {
+  const status = statusOf(task);
+  const {
+    attributes,
+    listeners,
+    setNodeRef: setDragRef,
+  } = useDraggable({ id: task.id });
+  const { setNodeRef: setDropRef } = useDroppable({
+    id: task.id,
+    disabled: isDragging,
+  });
+
+  const handleStatusClick = () => {
+    if (status === "todo") onStart();
+    if (status === "doing") onFinish();
+  };
+
+  const className = [
+    "task-row",
+    `task-row--${status}`,
+    isDragging && "task-row--dragging",
+    shiftDirection !== null && `task-row--shift-${shiftDirection}`,
+    overlay && "task-row--overlay",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <div
+      ref={
+        overlay
+          ? undefined
+          : (node) => {
+              setDragRef(node);
+              setDropRef(node);
+            }
+      }
+      className={className}
+    >
+      <button
+        type="button"
+        className="task-row__status"
+        onClick={handleStatusClick}
+        disabled={status === "done"}
+        aria-label={
+          status === "todo" ? "開始" : status === "doing" ? "完了" : "完了済み"
+        }
+      >
+        <TaskStatusIcon status={status} />
+      </button>
+
+      <button type="button" className="task-row__title" onClick={onOpenDetail}>
+        {task.title === "" ? "(名称未設定)" : task.title}
+        {task.isIrregular === true && (
+          <span className="task-row__badge">イレギュラー</span>
+        )}
+      </button>
+
+      <span className="task-row__cell">{formatTime(task.startedAt)}</span>
+      <span className="task-row__cell">{formatTime(task.finishedAt)}</span>
+      <span className="task-row__cell">
+        {minutesText(task.estimatedMinutes)}
+      </span>
+      <span className="task-row__cell">{minutesText(actualMinutes)}</span>
+
+      <button
+        type="button"
+        className="task-row__grip"
+        aria-label="ドラッグして並び替え"
+        {...(overlay ? {} : attributes)}
+        {...(overlay ? {} : listeners)}
+      >
+        <GripIcon />
+      </button>
+    </div>
+  );
+}

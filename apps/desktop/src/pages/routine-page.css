@@ -1,0 +1,10 @@
+.routine-page__table .data-table__head,
+.routine-page__table .data-table__row {
+  grid-template-columns: minmax(0, 1fr) 80px 80px 160px;
+}
+
+.routine-page__name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
