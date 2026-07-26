@@ -97,7 +97,8 @@
   cursor: pointer;
 }
 
-.routine-detail-sheet__frequency-toggle button.routine-detail-sheet__frequency-toggle--active {
+.routine-detail-sheet__frequency-toggle
+  button.routine-detail-sheet__frequency-toggle--active {
   background: var(--accent);
   color: var(--on-accent);
   border-color: var(--accent);
