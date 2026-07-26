@@ -5,7 +5,8 @@ import {
   DragOverlay,
   type DragStartEvent,
   type Modifier,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -96,9 +97,13 @@ export function TodayPage({
     x: 0,
   });
 
+  // タッチでは長押しで並び替え開始、待機中に指が動いたら中断してブラウザの
+  // 縦スクロールに委ねる（TouchSensor は起動後の touchmove を preventDefault
+  // するため、touch-action: pan-y のままドラッグとスクロールが両立する）。
   const sensors = useSensors(
-    useSensor(PointerSensor, {
-      activationConstraint: { delay: 100, tolerance: 8 },
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 5 },
     }),
   );
 
