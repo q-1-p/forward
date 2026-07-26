@@ -39,6 +39,18 @@
     }
   },
   "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-commit-check.sh\"",
+            "timeout": 15,
+            "statusMessage": "Checking for uncommitted changes..."
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit",
