@@ -45,7 +45,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-edit-check.sh\"",
+            "command": "nu --stdin \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-edit-check.nu\"",
             "timeout": 60,
             "statusMessage": "Running biome + tsc..."
           }
