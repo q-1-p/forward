@@ -1,13 +1,7 @@
-import type { RoutineFrequency } from "@task/domain";
+import { RoutineFrequency } from "@task/domain";
 import { ensureDailySections } from "./ensure-daily-sections.js";
 import type { RoutineRow, TaskRow } from "./rows.js";
-import { toFrequency } from "./rows.js";
-
-const matchesFrequency = (
-  frequency: RoutineFrequency,
-  dayOfWeek: number,
-): boolean =>
-  frequency.type === "daily" || frequency.daysOfWeek.includes(dayOfWeek);
+import { toRoutine } from "./rows.js";
 
 // 指定日のルーチンタスクのうち未生成のものを生成し、当日の全タスクを返す。
 export const generateRoutineTasks = async (
@@ -19,17 +13,13 @@ export const generateRoutineTasks = async (
   if (dailySectionIds.length === 0) return [];
 
   const isPastDate = date < new Date().toISOString().slice(0, 10);
-  const dayOfWeek = new Date(`${date}T00:00:00Z`).getUTCDay();
   const { results: allRoutines } = await db
     .prepare("SELECT * FROM routines")
     .all<RoutineRow>();
   const dueRoutines = isPastDate
     ? []
     : allRoutines.filter((r) =>
-        matchesFrequency(
-          toFrequency(r.frequency_type, r.frequency_days_of_week),
-          dayOfWeek,
-        ),
+        RoutineFrequency.matches(toRoutine(r).frequency, date),
       );
 
   const placeholders = dailySectionIds.map(() => "?").join(",");

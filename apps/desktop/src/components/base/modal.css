@@ -85,6 +85,11 @@
   color: var(--text-muted);
 }
 
+.modal-form__inline {
+  display: flex;
+  gap: 6px;
+}
+
 .modal-form__field--checkbox {
   grid-template-columns: auto minmax(0, 1fr);
   cursor: pointer;
@@ -99,12 +104,6 @@
 .modal-form__note {
   margin: 0;
   color: var(--text-secondary);
-}
-
-.modal-form__hint {
-  margin: 0;
-  color: var(--danger);
-  font-size: 12px;
 }
 
 .modal-form__actions {
@@ -149,28 +148,4 @@
 .modal-form__button--danger {
   margin-right: auto;
   color: var(--danger);
-}
-
-.modal-form__toggle {
-  display: flex;
-  gap: 4px;
-  padding: 3px;
-  border-radius: 8px;
-  background: var(--surface-muted);
-}
-
-.modal-form__toggle button {
-  flex: 1;
-  padding: 6px 0;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.modal-form__toggle button[aria-pressed="true"] {
-  background: var(--surface);
-  color: var(--text-primary);
-  font-weight: 600;
 }

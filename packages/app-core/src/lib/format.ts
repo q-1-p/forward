@@ -63,6 +63,18 @@ export function addDays(dateStr: string, days: number): string {
 export const DAY_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
 
 export function formatFrequency(frequency: RoutineFrequency): string {
-  if (frequency.type === "daily") return "毎日";
-  return frequency.daysOfWeek.map((day) => DAY_LABELS[day]).join("・");
+  switch (frequency.type) {
+    case "daily":
+      return "毎日";
+    case "weekly":
+      return frequency.daysOfWeek.map((day) => DAY_LABELS[day]).join("・");
+    case "interval":
+      return `${frequency.days}日おき`;
+    case "monthlyByDate":
+      return `毎月${frequency.dayOfMonth}日`;
+    case "monthlyByWeek":
+      return `毎月${frequency.week === -1 ? "最終" : `第${frequency.week}`}${
+        DAY_LABELS[frequency.dayOfWeek]
+      }曜`;
+  }
 }

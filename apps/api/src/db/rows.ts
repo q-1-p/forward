@@ -42,8 +42,7 @@ export type RoutineRow = {
   name: string;
   estimated_minutes: number;
   scheduled_start_time: string;
-  frequency_type: string;
-  frequency_days_of_week: string | null;
+  frequency: string; // RoutineFrequencyのJSON
 };
 
 export const toRoutine = (row: RoutineRow): Routine => ({
@@ -52,23 +51,8 @@ export const toRoutine = (row: RoutineRow): Routine => ({
   name: row.name,
   estimatedMinutes: row.estimated_minutes,
   scheduledStartTime: row.scheduled_start_time,
-  frequency: toFrequency(row.frequency_type, row.frequency_days_of_week),
+  frequency: JSON.parse(row.frequency) as RoutineFrequency,
 });
-
-export const toFrequency = (
-  type: string,
-  daysOfWeekJson: string | null,
-): RoutineFrequency =>
-  type === "weekly"
-    ? { type: "weekly", daysOfWeek: JSON.parse(daysOfWeekJson ?? "[]") }
-    : { type: "daily" };
-
-export const frequencyToColumns = (
-  frequency: RoutineFrequency,
-): { type: string; daysOfWeek: string | null } =>
-  frequency.type === "weekly"
-    ? { type: "weekly", daysOfWeek: JSON.stringify(frequency.daysOfWeek) }
-    : { type: "daily", daysOfWeek: null };
 
 export type TaskRow = {
   id: string;

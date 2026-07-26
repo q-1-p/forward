@@ -1,0 +1,27 @@
+.routine-frequency-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.routine-frequency-picker__field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.routine-frequency-picker__field select,
+.routine-frequency-picker__field input {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: var(--surface-muted);
+  color: var(--text-primary);
+}
+
+.routine-frequency-picker__inline {
+  display: flex;
+  gap: 6px;
+}
