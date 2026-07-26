@@ -108,6 +108,20 @@ export function TaskRow({
     if (status === "doing") onFinish();
   };
 
+  // 行のどこを掴んでも並び替えられる。ただしボタンと時刻入力は本来の操作を優先し、
+  // グリップは自前で listeners を持つので除外しても掴める
+  const rowListeners =
+    overlay || listeners === undefined
+      ? {}
+      : {
+          ...listeners,
+          onMouseDown: (event: React.MouseEvent) => {
+            if ((event.target as HTMLElement).closest("button, input") !== null)
+              return;
+            listeners.onMouseDown?.(event);
+          },
+        };
+
   const startedAtTime = toTimeInputValue(task.startedAt);
   const finishedAtTime = toTimeInputValue(task.finishedAt);
 
@@ -132,6 +146,7 @@ export function TaskRow({
             }
       }
       className={className}
+      {...rowListeners}
     >
       <button
         type="button"
