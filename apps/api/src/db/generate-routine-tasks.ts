@@ -14,7 +14,8 @@ export const generateRoutineTasks = async (
 
   const isPastDate = date < new Date().toISOString().slice(0, 10);
   const { results: allRoutines } = await db
-    .prepare("SELECT * FROM routines")
+    // 生成タスクが開始予定時刻順に並ぶよう、あらかじめソートして取得する
+    .prepare("SELECT * FROM routines ORDER BY scheduled_start_time")
     .all<RoutineRow>();
   const dueRoutines = isPastDate
     ? []
