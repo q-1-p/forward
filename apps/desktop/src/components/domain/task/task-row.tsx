@@ -47,6 +47,8 @@ function InlineCell({
       aria-label={label}
       value={draft}
       placeholder={placeholder}
+      // 実績時刻は秒まで入力・表示する
+      step={type === "time" ? 1 : undefined}
       min={min}
       max={max}
       disabled={disabled}

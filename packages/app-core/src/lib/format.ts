@@ -1,27 +1,29 @@
 import type { RoutineFrequency } from "@task/domain";
 
-export function formatTime(iso: string | null): string {
-  if (iso === null) return "--:--";
+// withSeconds は実績時刻など秒に意味がある場所だけで使う（見積ベースの予定時刻は分まで）
+export function formatTime(iso: string | null, withSeconds = false): string {
+  if (iso === null) return withSeconds ? "--:--:--" : "--:--";
   return new Date(iso).toLocaleTimeString("ja-JP", {
     hour: "2-digit",
     minute: "2-digit",
+    ...(withSeconds ? { second: "2-digit" as const } : {}),
     hour12: false,
   });
 }
 
-// input type="time" 用にISO文字列からローカル時刻(HH:MM)を取り出す
+// input type="time" step=1 用にISO文字列からローカル時刻(HH:MM:SS)を取り出す
 export function toTimeInputValue(iso: string | null): string {
   if (iso === null) return "";
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
-// "YYYY-MM-DD"の日付と"HH:MM"の時刻をローカルタイムゾーンで合成しISO文字列にする
+// "YYYY-MM-DD"の日付と"HH:MM[:SS]"の時刻をローカルタイムゾーンで合成しISO文字列にする
 export function combineDateAndTime(dateStr: string, time: string): string {
   const [y, m, d] = dateStr.split("-").map(Number);
-  const [h, min] = time.split(":").map(Number);
-  return new Date(y, m - 1, d, h, min).toISOString();
+  const [h, min, sec] = time.split(":").map(Number);
+  return new Date(y, m - 1, d, h, min, sec ?? 0).toISOString();
 }
 
 export function formatMinutes(minutes: number | null): string {

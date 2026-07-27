@@ -35,6 +35,23 @@ test("DailySection.findForTimeは指定時刻直前で最も遅いセクショ�
   assert.equal(DailySection.findForTime(dailySections, "13:30"), noon);
 });
 
+test("DailySection.findForTimeは秒つきの時刻でもセクション境界を正しく判定する", () => {
+  const morning = DailySection.create({
+    sectionId: SectionId("section-morning"),
+    date: "2026-07-25",
+    time: "06:00",
+  });
+  const noon = DailySection.create({
+    sectionId: SectionId("section-noon"),
+    date: "2026-07-25",
+    time: "12:00",
+  });
+  const dailySections = [morning, noon];
+
+  assert.equal(DailySection.findForTime(dailySections, "11:59:59"), morning);
+  assert.equal(DailySection.findForTime(dailySections, "12:00:00"), noon);
+});
+
 test("DailySection.findForTimeはどのセクションより前の時刻なら最も遅いセクションを返す", () => {
   const morning = DailySection.create({
     sectionId: SectionId("section-morning"),
