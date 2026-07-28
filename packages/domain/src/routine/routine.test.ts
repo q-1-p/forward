@@ -72,6 +72,25 @@ test("matches: monthlyByWeekは第N曜日と最終曜日を判定する", () => 
   assert.equal(RoutineFrequency.matches(last, "2026-07-20"), false);
 });
 
+test("matches: monthlyLastDayは各月の最終日を判定する", () => {
+  const freq = RoutineFrequency.monthlyLastDay();
+  assert.equal(RoutineFrequency.matches(freq, "2026-07-31"), true);
+  assert.equal(RoutineFrequency.matches(freq, "2026-07-30"), false);
+  assert.equal(RoutineFrequency.matches(freq, "2026-02-28"), true);
+});
+
+test("matches: monthlyLastWeekdayは月末が土日なら直前の金曜になる", () => {
+  const freq = RoutineFrequency.monthlyLastWeekday();
+  // 2026-08-31は月曜なのでその日
+  assert.equal(RoutineFrequency.matches(freq, "2026-08-31"), true);
+  // 2026-05-31は日曜なので5-29(金)
+  assert.equal(RoutineFrequency.matches(freq, "2026-05-29"), true);
+  assert.equal(RoutineFrequency.matches(freq, "2026-05-31"), false);
+  // 2026-02-28は土曜なので2-27(金)
+  assert.equal(RoutineFrequency.matches(freq, "2026-02-27"), true);
+  assert.equal(RoutineFrequency.matches(freq, "2026-02-28"), false);
+});
+
 test("equalsはdaily同士は常にtrue、weeklyは日付集合で比較する", () => {
   assert.equal(
     RoutineFrequency.equals(RoutineFrequency.daily(), RoutineFrequency.daily()),

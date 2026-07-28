@@ -3,7 +3,9 @@ export type RoutineFrequency =
   | Readonly<{ type: "weekly"; daysOfWeek: readonly number[] }> // 0=日 ... 6=土
   | Readonly<{ type: "interval"; days: number; startDate: string }> // startDate起点にdays日おき
   | Readonly<{ type: "monthlyByDate"; dayOfMonth: number }> // 毎月N日（月末超過は月末に丸める）
-  | Readonly<{ type: "monthlyByWeek"; week: number; dayOfWeek: number }>; // 第N曜日。week=-1は最終週
+  | Readonly<{ type: "monthlyByWeek"; week: number; dayOfWeek: number }> // 第N曜日。week=-1は最終週
+  | Readonly<{ type: "monthlyLastDay" }> // 毎月最終日
+  | Readonly<{ type: "monthlyLastWeekday" }>; // 毎月最終平日（月〜金。祝日は考慮しない）
 
 const assertDayOfWeek = (day: number) => {
   if (!Number.isInteger(day) || day < 0 || day > 6) {
@@ -13,6 +15,15 @@ const assertDayOfWeek = (day: number) => {
 
 const daysInMonth = (year: number, month: number) =>
   new Date(year, month, 0).getDate();
+
+// 月末から遡って最初の平日（月〜金）。祝日は考慮しない
+const lastWeekday = (year: number, month: number) => {
+  const last = daysInMonth(year, month);
+  const dayOfWeek = new Date(year, month - 1, last).getDay();
+  if (dayOfWeek === 0) return last - 2;
+  if (dayOfWeek === 6) return last - 1;
+  return last;
+};
 
 // UTC基準で日数差を取る（ローカル時刻だとDSTで1日ずれる）
 const diffDays = (from: string, to: string) => {
@@ -61,6 +72,10 @@ export const RoutineFrequency = {
     return { type: "monthlyByWeek", week, dayOfWeek };
   },
 
+  monthlyLastDay: (): RoutineFrequency => ({ type: "monthlyLastDay" }),
+
+  monthlyLastWeekday: (): RoutineFrequency => ({ type: "monthlyLastWeekday" }),
+
   // dateは"YYYY-MM-DD"
   matches: (frequency: RoutineFrequency, date: string): boolean => {
     const [year, month, day] = date.split("-").map(Number);
@@ -83,6 +98,10 @@ export const RoutineFrequency = {
             ? day + 7 > daysInMonth(year, month)
             : Math.floor((day - 1) / 7) + 1 === frequency.week)
         );
+      case "monthlyLastDay":
+        return day === daysInMonth(year, month);
+      case "monthlyLastWeekday":
+        return day === lastWeekday(year, month);
     }
   },
 

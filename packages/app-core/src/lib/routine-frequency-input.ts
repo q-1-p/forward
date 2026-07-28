@@ -9,6 +9,8 @@ export const FREQUENCY_TYPE_LABELS: Record<RoutineFrequencyType, string> = {
   interval: "x日おき",
   monthlyByDate: "毎月N日",
   monthlyByWeek: "毎月第N曜日",
+  monthlyLastDay: "毎月最終日",
+  monthlyLastWeekday: "毎月最終平日",
 };
 
 // -1は最終週
@@ -40,5 +42,9 @@ export function defaultFrequency(type: RoutineFrequencyType): RoutineFrequency {
         Math.floor((dayOfMonth - 1) / 7) + 1,
         dayOfWeek,
       );
+    case "monthlyLastDay":
+      return RoutineFrequency.monthlyLastDay();
+    case "monthlyLastWeekday":
+      return RoutineFrequency.monthlyLastWeekday();
   }
 }

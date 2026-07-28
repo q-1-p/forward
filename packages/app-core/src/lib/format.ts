@@ -78,5 +78,9 @@ export function formatFrequency(frequency: RoutineFrequency): string {
       return `毎月${frequency.week === -1 ? "最終" : `第${frequency.week}`}${
         DAY_LABELS[frequency.dayOfWeek]
       }曜`;
+    case "monthlyLastDay":
+      return "毎月最終日";
+    case "monthlyLastWeekday":
+      return "毎月最終平日";
   }
 }
