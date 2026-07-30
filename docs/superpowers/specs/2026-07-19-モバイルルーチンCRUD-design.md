@@ -2,7 +2,7 @@
 
 ## 背景
 
-[projectbrief.md](../../memory-bank/projectbrief.md)のMVP必須機能「ルーチン定義とタスク自動生成」のうち、ルーチン定義（CRUD）部分を実装する。タスク自動生成は次フェーズとし、今回はスコープ外とする。
+[プロジェクト概要.md](../../memory-bank/プロジェクト概要.md)のMVP必須機能「ルーチン定義とタスク自動生成」のうち、ルーチン定義（CRUD）部分を実装する。タスク自動生成は次フェーズとし、今回はスコープ外とする。
 
 現状、`apps/mobile/src/pages/routine-page.tsx`は「ルーチン機能は準備中です」と表示するだけのスタブで、永続化・API連携は未実装。domain層（`packages/domain`）には`Routine`・`RoutineFrequency`・`RoutineId`のデータモデルが実装済み。
 

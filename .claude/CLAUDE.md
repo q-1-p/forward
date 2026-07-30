@@ -2,17 +2,17 @@
 
 ## ドキュメント
 
-- `docs/memory-bank/` — プロジェクトの前提。`projectbrief.md`（何を作るか）／`productContext.md`（要件・UI方針）／`systemPatterns.md`（実装方針）／`techContext.md`（技術選定の理由）／`activeContext.md`（次に詰める事項）
+- `docs/memory-bank/` — プロジェクトの前提。`プロジェクト概要.md`（何を作るか）／`プロダクト要件.md`（要件・UI方針）／`設計方針.md`（実装方針）／`技術選定.md`（技術選定の理由）／`検討中の事項.md`（次に詰める事項）
 - `docs/adr/` — 設計判断の記録（連番・日本語ファイル名）
 - `docs/superpowers/plans/`, `docs/superpowers/specs/` — 機能単位の計画と設計仕様（`YYYY-MM-DD-<機能名>.md`）
 - `.claude/rules/` — コーディング規約。frontmatter の `paths` に一致するファイルを触るとき従う
 
 ### 追記のタイミング
 
-- 構成・技術選定・実装方式を決めた → `docs/adr/` に新規 ADR（次番号は既存の最大+1）。要約を `systemPatterns.md` に1行追記
-- 要件・スコープが変わった → `projectbrief.md` または `productContext.md`
-- 依存・ツールチェーンを変えた → `techContext.md`
-- 次にやることが決まった／片付いた → `activeContext.md`
+- 構成・技術選定・実装方式を決めた → `docs/adr/` に新規 ADR（次番号は既存の最大+1）。要約を `設計方針.md` に1行追記
+- 要件・スコープが変わった → `プロジェクト概要.md` または `プロダクト要件.md`
+- 依存・ツールチェーンを変えた → `技術選定.md`
+- 次にやることが決まった／片付いた → `検討中の事項.md`
 
 **実装状況（何が実装済みか）はドキュメントに書かない。** コードと `git log` を正とし、docs には「なぜそうしたか」だけを残す。
 ドキュメントと矛盾するコード変更を入れたら、同じコミットでドキュメントも直す。
