@@ -126,7 +126,6 @@ export function TaskDetailSheet({
           <span>開始</span>
           <input
             type="time"
-            step={1}
             value={startedAtTime}
             onChange={(event) => handleStartedAtChange(event.target.value)}
           />
@@ -136,7 +135,6 @@ export function TaskDetailSheet({
           <span>終了</span>
           <input
             type="time"
-            step={1}
             value={finishedAtTime}
             disabled={startedAtTime === ""}
             onChange={(event) => setFinishedAtTime(event.target.value)}

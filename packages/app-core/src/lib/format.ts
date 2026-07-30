@@ -11,12 +11,12 @@ export function formatTime(iso: string | null, withSeconds = false): string {
   });
 }
 
-// input type="time" step=1 用にISO文字列からローカル時刻(HH:MM:SS)を取り出す
+// input type="time" 用にISO文字列からローカル時刻(HH:MM)を取り出す
 export function toTimeInputValue(iso: string | null): string {
   if (iso === null) return "";
   const d = new Date(iso);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 // "YYYY-MM-DD"の日付と"HH:MM[:SS]"の時刻をローカルタイムゾーンで合成しISO文字列にする

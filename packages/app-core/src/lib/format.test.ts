@@ -2,9 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { combineDateAndTime, formatTime, toTimeInputValue } from "./format.js";
 
-test("toTimeInputValueとcombineDateAndTimeは秒を保って往復する", () => {
+test("toTimeInputValueは分までのHH:MMを返す", () => {
   const iso = new Date(2026, 6, 28, 9, 5, 7).toISOString();
-  assert.equal(toTimeInputValue(iso), "09:05:07");
+  assert.equal(toTimeInputValue(iso), "09:05");
+});
+
+test("combineDateAndTimeは秒を保って往復する", () => {
+  const iso = new Date(2026, 6, 28, 9, 5, 7).toISOString();
   assert.equal(combineDateAndTime("2026-07-28", "09:05:07"), iso);
 });
 
