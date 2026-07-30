@@ -40,9 +40,11 @@
 ### Task 1: 頻度表示ユーティリティ
 
 **Files:**
+
 - Modify: `apps/mobile/src/lib/format.ts`
 
 **Interfaces:**
+
 - Produces: `DAY_LABELS: readonly string[]`（`["日","月","火","水","木","金","土"]`、indexが曜日番号）, `formatFrequency(frequency: RoutineFrequency): string`
 
 - [ ] **Step 1: `format.ts`に定数と関数を追加**
@@ -79,9 +81,11 @@ git commit -m "feat(mobile): ルーチン頻度表示ユーティリティを実
 ### Task 2: mock ルーチンデータ
 
 **Files:**
+
 - Modify: `apps/mobile/src/mock-data.ts`
 
 **Interfaces:**
+
 - Consumes: `Routine.create` / `RoutineFrequency.daily` / `RoutineFrequency.weekly`（`@task/domain`、既存）
 - Produces: `initialRoutines: readonly Routine[]`
 
@@ -137,9 +141,11 @@ git commit -m "feat(mobile): ルーチンのmockデータを追加"
 ### Task 3: `useRoutines` フック
 
 **Files:**
+
 - Create: `apps/mobile/src/hooks/use-routines.ts`
 
 **Interfaces:**
+
 - Consumes: `initialRoutines`（Task 2で追加、`../mock-data`）, `Routine` / `RoutineFrequency`（`@task/domain`）
 - Produces: `useRoutines(): { routines: readonly Routine[]; addRoutine(input: { name: string; estimatedMinutes: number; scheduledStartTime: string; frequency: RoutineFrequency }): void; updateRoutine(routineId: Routine["id"], changes: Pick<Routine, "name" | "estimatedMinutes" | "scheduledStartTime" | "frequency">): void; deleteRoutine(routineId: Routine["id"]): void }`
 
@@ -203,10 +209,12 @@ git commit -m "feat(mobile): useRoutinesフックを実装"
 ### Task 4: `DayOfWeekPicker` コンポーネント
 
 **Files:**
+
 - Create: `apps/mobile/src/components/day-of-week-picker.tsx`
 - Create: `apps/mobile/src/components/day-of-week-picker.css`
 
 **Interfaces:**
+
 - Consumes: `DAY_LABELS`（Task 1で追加、`../lib/format`）
 - Produces: `DayOfWeekPicker({ value: readonly number[]; onChange: (days: number[]) => void })` — 曜日チップ群。タップで`value`への追加/除外をトグルし、昇順ソートした配列を`onChange`に渡す
 
@@ -296,10 +304,12 @@ git commit -m "feat(mobile): 曜日選択チップコンポーネントを実装
 ### Task 5: `RoutineRow` コンポーネント
 
 **Files:**
+
 - Create: `apps/mobile/src/components/routine-row.tsx`
 - Modify: `apps/mobile/src/pages/routine-page.css`
 
 **Interfaces:**
+
 - Consumes: `formatFrequency` / `formatMinutes`（Task 1・既存、`../lib/format`）, `Routine`（`@task/domain`）
 - Produces: `RoutineRow({ routine: Routine; onOpenDetail: () => void })`
 
@@ -386,9 +396,11 @@ git commit -m "feat(mobile): ルーチン一覧行コンポーネントを実装
 ### Task 6: `RoutinePage` 更新
 
 **Files:**
+
 - Modify: `apps/mobile/src/pages/routine-page.tsx`
 
 **Interfaces:**
+
 - Consumes: `RoutineRow`（Task 5、`../components/routine-row`）, `Routine`（`@task/domain`）
 - Produces: `RoutinePage({ routines: readonly Routine[]; onOpenRoutine: (routineId: Routine["id"]) => void })`
 
@@ -449,10 +461,12 @@ git commit -m "feat(mobile): ルーチン一覧ページを実装"
 ### Task 7: `AddRoutineSheet` コンポーネント
 
 **Files:**
+
 - Create: `apps/mobile/src/components/add-routine-sheet.tsx`
 - Create: `apps/mobile/src/components/add-routine-sheet.css`
 
 **Interfaces:**
+
 - Consumes: `DayOfWeekPicker`（Task 4）, `RoutineFrequency`（`@task/domain`）
 - Produces: `AddRoutineSheet({ onSubmit: (input: { name: string; estimatedMinutes: number; scheduledStartTime: string; frequency: RoutineFrequency }) => void; onClose: () => void })`
 
@@ -746,10 +760,12 @@ git commit -m "feat(mobile): ルーチン追加シートを実装"
 ### Task 8: `RoutineDetailSheet` コンポーネント
 
 **Files:**
+
 - Create: `apps/mobile/src/components/routine-detail-sheet.tsx`
 - Create: `apps/mobile/src/components/routine-detail-sheet.css`
 
 **Interfaces:**
+
 - Consumes: `DayOfWeekPicker`（Task 4）, `Routine` / `RoutineFrequency`（`@task/domain`）
 - Produces: `RoutineDetailSheet({ routine: Routine; onSave: (changes: Pick<Routine, "name" | "estimatedMinutes" | "scheduledStartTime" | "frequency">) => void; onDelete: () => void; onClose: () => void })`
 
@@ -1070,9 +1086,11 @@ git commit -m "feat(mobile): ルーチン詳細シートを実装"
 ### Task 9: `Footer` 更新（FABをroutineタブでも表示）
 
 **Files:**
+
 - Modify: `apps/mobile/src/components/footer.tsx`
 
 **Interfaces:**
+
 - Consumes: なし（既存の`AppView`型のみ）
 - Produces: `Footer({ active: AppView; onChange: (view: AppView) => void; onAdd: () => void })`（`onAddTask`から`onAdd`へリネーム、FAB表示条件を撤廃）
 
@@ -1140,9 +1158,11 @@ git commit -m "feat(mobile): Footerの追加ボタンをルーチンタブでも
 ### Task 10: `App.tsx` 統合配線 + ブラウザ動作確認
 
 **Files:**
+
 - Modify: `apps/mobile/src/App.tsx`
 
 **Interfaces:**
+
 - Consumes: `useRoutines`（Task 3）, `RoutinePage`（Task 6）, `AddRoutineSheet`（Task 7）, `RoutineDetailSheet`（Task 8）, `Footer`（Task 9、`onAdd`prop）
 
 - [ ] **Step 1: `App.tsx`を書き換え**
