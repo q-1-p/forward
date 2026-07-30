@@ -146,6 +146,9 @@ vite.config.ts.timestamp-*
 .vite/
 .superpowers/
 
+# superpowers の実装計画（コードと二重管理になるためコミットしない）
+docs/superpowers/plans/
+
 # Wrangler (Cloudflare Workers local dev state / D1 local DB)
 .wrangler/
 
