@@ -84,7 +84,8 @@ export function TaskRow({
         {task.title !== "" && <p className="task-row__title">{task.title}</p>}
         <div className="task-row__meta">
           <span>
-            {formatTime(task.startedAt, true)}→
+            {formatTime(task.startedAt, true)}
+            <span className="task-row__time-arrow">→</span>
             {formatTime(task.finishedAt, true)}
           </span>
           <span>見積{formatMinutes(task.estimatedMinutes)}</span>
