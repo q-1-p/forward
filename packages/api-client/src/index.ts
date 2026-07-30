@@ -27,14 +27,14 @@ export type ApiClientOptions = {
   onUnauthorized?: () => void;
 };
 
-export const createApiClient = (
-  baseUrl: string,
-  options?: ApiClientOptions,
-) => {
-  const request = async <T>(
-    path: string,
-    init?: { method: string; body?: unknown },
-  ): Promise<T> => {
+type Request = <T>(
+  path: string,
+  init?: { method: string; body?: unknown },
+) => Promise<T>;
+
+const createRequest =
+  (baseUrl: string, options?: ApiClientOptions): Request =>
+  async <T>(path: string, init?: { method: string; body?: unknown }) => {
     const token = options?.getToken?.() ?? null;
     const headers: Record<string, string> = {};
     if (init?.body !== undefined) headers["Content-Type"] = "application/json";
@@ -51,13 +51,8 @@ export const createApiClient = (
     return res.status === 204 ? (undefined as T) : res.json();
   };
 
-  return {
-    login: (password: string) =>
-      request<{ token: string }>("/auth/login", {
-        method: "POST",
-        body: { password },
-      }),
-
+const sectionEndpoints = (request: Request) =>
+  ({
     getSections: () => request<Section[]>("/sections"),
 
     createSection: (input: { name: string; time: string }) =>
@@ -86,7 +81,10 @@ export const createApiClient = (
         method: "PUT",
         body: { taskIds },
       }),
+  }) as const;
 
+const taskEndpoints = (request: Request) =>
+  ({
     getTasks: (date: string) => request<Task[]>(`/tasks?date=${date}`),
 
     getTaskSuggestions: (query: string) =>
@@ -142,7 +140,10 @@ export const createApiClient = (
         `/tasks/${taskId}/convert-to-routine`,
         { method: "POST", body: input },
       ),
+  }) as const;
 
+const routineEndpoints = (request: Request) =>
+  ({
     getRoutines: () => request<Routine[]>("/routines"),
 
     createRoutine: (input: RoutineInput) =>
@@ -161,5 +162,21 @@ export const createApiClient = (
       request<{ averageMinutes: number | null; irregularRate: number | null }>(
         `/routines/${routineId}/stats`,
       ),
+  }) as const;
+
+export const createApiClient = (
+  baseUrl: string,
+  options?: ApiClientOptions,
+) => {
+  const request = createRequest(baseUrl, options);
+  return {
+    login: (password: string) =>
+      request<{ token: string }>("/auth/login", {
+        method: "POST",
+        body: { password },
+      }),
+    ...sectionEndpoints(request),
+    ...taskEndpoints(request),
+    ...routineEndpoints(request),
   };
 };

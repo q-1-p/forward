@@ -3,6 +3,39 @@ import { ensureDailySections } from "./ensure-daily-sections.js";
 import type { RoutineRow, TaskRow } from "./rows.js";
 import { toRoutine } from "./rows.js";
 
+// 手動タスク含む既存タスクの末尾に積む。同一セクション内の連続生成でも重複しないよう逐次加算。
+const initialOrders = (
+  existingTasks: readonly TaskRow[],
+): Map<string, number> => {
+  const orders = new Map<string, number>();
+  for (const t of existingTasks) {
+    orders.set(
+      t.daily_section_id,
+      Math.max(orders.get(t.daily_section_id) ?? 0, t.order + 1),
+    );
+  }
+  return orders;
+};
+
+const buildTaskInsert = (
+  db: D1Database,
+  routine: RoutineRow,
+  dailySectionId: string,
+  order: number,
+) =>
+  db
+    .prepare(
+      'INSERT INTO tasks (id, routine_id, daily_section_id, "order", title, estimated_minutes) VALUES (?, ?, ?, ?, ?, ?)',
+    )
+    .bind(
+      crypto.randomUUID(),
+      routine.id,
+      dailySectionId,
+      order,
+      routine.name,
+      routine.estimated_minutes,
+    );
+
 // 指定日のルーチンタスクのうち未生成のものを生成し、当日の全タスクを返す。
 export const generateRoutineTasks = async (
   db: D1Database,
@@ -42,14 +75,7 @@ export const generateRoutineTasks = async (
     ...skippedRows.map((s) => s.routine_id),
   ]);
 
-  // 手動タスク含む既存タスクの末尾に積む。同一セクション内の連続生成でも重複しないよう逐次加算。
-  const nextOrders = new Map<string, number>();
-  for (const t of existingTasks) {
-    nextOrders.set(
-      t.daily_section_id,
-      Math.max(nextOrders.get(t.daily_section_id) ?? 0, t.order + 1),
-    );
-  }
+  const nextOrders = initialOrders(existingTasks);
 
   const inserts = [];
   for (const routine of dueRoutines) {
@@ -62,20 +88,7 @@ export const generateRoutineTasks = async (
     const order = nextOrders.get(dailySection.id) ?? 0;
     nextOrders.set(dailySection.id, order + 1);
 
-    inserts.push(
-      db
-        .prepare(
-          'INSERT INTO tasks (id, routine_id, daily_section_id, "order", title, estimated_minutes) VALUES (?, ?, ?, ?, ?, ?)',
-        )
-        .bind(
-          crypto.randomUUID(),
-          routine.id,
-          dailySection.id,
-          order,
-          routine.name,
-          routine.estimated_minutes,
-        ),
-    );
+    inserts.push(buildTaskInsert(db, routine, dailySection.id, order));
   }
   if (inserts.length > 0) await db.batch(inserts);
 
