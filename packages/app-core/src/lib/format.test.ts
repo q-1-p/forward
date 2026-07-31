@@ -2,14 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { combineDateAndTime, formatTime, toTimeInputValue } from "./format.js";
 
-test("toTimeInputValueは分までのHH:MMを返す", () => {
+test("toTimeInputValueは既定で分まで、withSecondsで秒まで返す", () => {
   const iso = new Date(2026, 6, 28, 9, 5, 7).toISOString();
   assert.equal(toTimeInputValue(iso), "09:05");
+  assert.equal(toTimeInputValue(iso, true), "09:05:07");
+  assert.equal(toTimeInputValue(null, true), "");
 });
 
-test("combineDateAndTimeは秒を保って往復する", () => {
+test("toTimeInputValue(秒あり)とcombineDateAndTimeは秒を保って往復する", () => {
   const iso = new Date(2026, 6, 28, 9, 5, 7).toISOString();
-  assert.equal(combineDateAndTime("2026-07-28", "09:05:07"), iso);
+  assert.equal(
+    combineDateAndTime("2026-07-28", toTimeInputValue(iso, true)),
+    iso,
+  );
 });
 
 test("combineDateAndTimeは秒なしの時刻を0秒として扱う", () => {

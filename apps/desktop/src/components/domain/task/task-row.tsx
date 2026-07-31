@@ -151,8 +151,8 @@ export function TaskRow({
         },
       };
 
-  const startedAtTime = toTimeInputValue(task.startedAt);
-  const finishedAtTime = toTimeInputValue(task.finishedAt);
+  const startedAtTime = toTimeInputValue(task.startedAt, true);
+  const finishedAtTime = toTimeInputValue(task.finishedAt, true);
 
   const className = [
     "task-row",
