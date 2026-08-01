@@ -19,7 +19,11 @@ export function RoutineDetailSheet({
   onSave: (
     changes: Pick<
       Routine,
-      "name" | "estimatedMinutes" | "scheduledStartTime" | "frequency"
+      | "name"
+      | "estimatedMinutes"
+      | "scheduledStartTime"
+      | "frequency"
+      | "enabled"
     >,
   ) => void;
   onDelete: () => void;
@@ -35,6 +39,7 @@ export function RoutineDetailSheet({
   const [frequency, setFrequency] = useState<RoutineFrequency>(
     routine.frequency,
   );
+  const [enabled, setEnabled] = useState(routine.enabled);
   const [stats, setStats] = useState<RoutineStats | null>(null);
 
   useEffect(() => {
@@ -48,6 +53,7 @@ export function RoutineDetailSheet({
       estimatedMinutes: Number(estimatedMinutes) || 0,
       scheduledStartTime,
       frequency,
+      enabled,
     });
     onClose();
   };
@@ -114,6 +120,15 @@ export function RoutineDetailSheet({
         </label>
 
         <RoutineFrequencyPicker value={frequency} onChange={setFrequency} />
+
+        <label className="routine-detail-sheet__field">
+          <span>有効（オフの間はタスクを自動生成しない）</span>
+          <input
+            type="checkbox"
+            checked={enabled}
+            onChange={(event) => setEnabled(event.target.checked)}
+          />
+        </label>
 
         <button type="submit" className="routine-detail-sheet__submit">
           保存

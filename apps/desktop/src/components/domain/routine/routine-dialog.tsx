@@ -11,7 +11,7 @@ type RoutineStats = {
 
 export type RoutineInput = Pick<
   Routine,
-  "name" | "estimatedMinutes" | "scheduledStartTime" | "frequency"
+  "name" | "estimatedMinutes" | "scheduledStartTime" | "frequency" | "enabled"
 >;
 
 // routine 未指定なら追加、指定ありなら編集（保存・削除・実績の表示）
@@ -20,6 +20,7 @@ export function RoutineDialog({
   title = routine === undefined ? "ルーチンを追加" : "ルーチンの詳細",
   initialName = "",
   initialEstimatedMinutes,
+  initialEnabled = true,
   onSave,
   onDelete,
   onClose,
@@ -28,6 +29,7 @@ export function RoutineDialog({
   title?: string;
   initialName?: string;
   initialEstimatedMinutes?: number;
+  initialEnabled?: boolean;
   onSave: (input: RoutineInput) => void;
   onDelete?: () => void;
   onClose: () => void;
@@ -42,6 +44,7 @@ export function RoutineDialog({
   const [frequency, setFrequency] = useState<RoutineFrequency>(
     routine?.frequency ?? RoutineFrequency.daily(),
   );
+  const [enabled, setEnabled] = useState(routine?.enabled ?? initialEnabled);
   const [stats, setStats] = useState<RoutineStats | null>(null);
 
   const routineId = routine?.id;
@@ -57,6 +60,7 @@ export function RoutineDialog({
       estimatedMinutes: Number(estimatedMinutes) || 0,
       scheduledStartTime,
       frequency,
+      enabled,
     });
     onClose();
   };
@@ -108,6 +112,15 @@ export function RoutineDialog({
         </label>
 
         <RoutineFrequencyPicker value={frequency} onChange={setFrequency} />
+
+        <label className="modal-form__field modal-form__field--checkbox">
+          <input
+            type="checkbox"
+            checked={enabled}
+            onChange={(event) => setEnabled(event.target.checked)}
+          />
+          <span>有効（オフの間はタスクを自動生成しない）</span>
+        </label>
 
         <div className="modal-form__actions">
           {onDelete !== undefined && (

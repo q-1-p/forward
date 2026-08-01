@@ -12,7 +12,7 @@ export const routines = new Hono<{ Bindings: Env }>();
 
 routines.get("/", async (c) => {
   const { results } = await c.env.DB.prepare(
-    "SELECT * FROM routines ORDER BY scheduled_start_time",
+    "SELECT * FROM routines ORDER BY enabled DESC, scheduled_start_time",
   ).all<RoutineRow>();
   return c.json(results.map(toRoutine));
 });
@@ -23,14 +23,16 @@ type RoutineBody = {
   estimatedMinutes: number;
   scheduledStartTime: string;
   frequency: RoutineFrequency;
+  enabled: boolean;
 };
 
 routines.post("/", async (c) => {
   const body = await c.req.json<RoutineBody>();
   const id = crypto.randomUUID();
   const frequency = JSON.stringify(body.frequency);
+  const enabled = body.enabled === false ? 0 : 1;
   await c.env.DB.prepare(
-    "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency) VALUES (?, ?, ?, ?, ?, ?)",
+    "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency, enabled) VALUES (?, ?, ?, ?, ?, ?, ?)",
   )
     .bind(
       id,
@@ -39,6 +41,7 @@ routines.post("/", async (c) => {
       body.estimatedMinutes,
       body.scheduledStartTime,
       frequency,
+      enabled,
     )
     .run();
   return c.json(
@@ -49,6 +52,7 @@ routines.post("/", async (c) => {
       estimated_minutes: body.estimatedMinutes,
       scheduled_start_time: body.scheduledStartTime,
       frequency,
+      enabled,
     }),
     201,
   );
@@ -69,9 +73,11 @@ routines.patch("/:id", async (c) => {
     estimated_minutes: body.estimatedMinutes ?? row.estimated_minutes,
     scheduled_start_time: body.scheduledStartTime ?? row.scheduled_start_time,
     frequency: body.frequency ? JSON.stringify(body.frequency) : row.frequency,
+    enabled:
+      body.enabled === undefined ? row.enabled : body.enabled === false ? 0 : 1,
   };
   await c.env.DB.prepare(
-    "UPDATE routines SET section_id = ?, name = ?, estimated_minutes = ?, scheduled_start_time = ?, frequency = ? WHERE id = ?",
+    "UPDATE routines SET section_id = ?, name = ?, estimated_minutes = ?, scheduled_start_time = ?, frequency = ?, enabled = ? WHERE id = ?",
   )
     .bind(
       updated.section_id,
@@ -79,6 +85,7 @@ routines.patch("/:id", async (c) => {
       updated.estimated_minutes,
       updated.scheduled_start_time,
       updated.frequency,
+      updated.enabled,
       updated.id,
     )
     .run();

@@ -7,6 +7,7 @@ type RoutineChanges = {
   estimatedMinutes: number;
   scheduledStartTime: string;
   frequency: RoutineFrequency;
+  enabled: boolean;
 };
 
 // 開始予定時刻以前で最も遅い時刻のセクションを割り当てる（該当なしは先頭）
@@ -32,13 +33,23 @@ export function useRoutines(sections: readonly Section[]) {
     });
   };
 
-  const addRoutine = (input: RoutineChanges) => {
+  // 作成後のルーチンを返す（タスク追加から無効ルーチンを作る動線で、そのidをタスクに紐付ける）
+  const addRoutine = async (
+    input: RoutineChanges,
+  ): Promise<Routine | undefined> => {
     const section = sectionFor(sections, input.scheduledStartTime);
-    if (section === undefined) return;
-    api
-      .createRoutine({ sectionId: section.id, ...input })
-      .then((routine) => setRoutines((prev) => [...prev, routine]))
-      .catch(console.error);
+    if (section === undefined) return undefined;
+    try {
+      const routine = await api.createRoutine({
+        sectionId: section.id,
+        ...input,
+      });
+      setRoutines((prev) => [...prev, routine]);
+      return routine;
+    } catch (error) {
+      console.error(error);
+      return undefined;
+    }
   };
 
   const updateRoutine = (routineId: Routine["id"], changes: RoutineChanges) => {

@@ -12,12 +12,15 @@ export type RoutineInput = {
   estimatedMinutes: number;
   scheduledStartTime: string;
   frequency: RoutineFrequency;
+  enabled: boolean;
 };
 
 export type TaskSuggestion = {
   title: string;
   estimatedMinutes: number;
   sectionId: Section["id"];
+  // 無効ルーチン由来ならそのid。過去タスク由来（未ルーチン化）はnull
+  routineId: Routine["id"] | null;
 };
 
 export type ApiClient = ReturnType<typeof createApiClient>;
@@ -97,6 +100,7 @@ const taskEndpoints = (request: Request) =>
       estimatedMinutes: number;
       dailySectionId: DailySection["id"];
       order?: number;
+      routineId?: Routine["id"] | null;
     }) => request<Task>("/tasks", { method: "POST", body: input }),
 
     updateTask: (
@@ -134,6 +138,7 @@ const taskEndpoints = (request: Request) =>
         estimatedMinutes: number;
         scheduledStartTime: string;
         frequency: RoutineFrequency;
+        enabled?: boolean;
       },
     ) =>
       request<{ routine: Routine; task: Task }>(

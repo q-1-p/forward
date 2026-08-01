@@ -42,3 +42,9 @@
   font-size: 12px;
   color: var(--text-muted);
 }
+
+.routine-row__disabled {
+  padding: 0 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}

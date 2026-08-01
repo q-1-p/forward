@@ -1,22 +1,28 @@
-import type { TaskSuggestion } from "@task/api-client";
+import type { RoutineInput, TaskSuggestion } from "@task/api-client";
 import { toTimeInputValue, useTaskSuggestions } from "@task/app-core";
-import type { Section } from "@task/domain";
+import type { Routine, Section } from "@task/domain";
 import { DailySection } from "@task/domain";
 import { type FormEvent, useState } from "react";
+import { RoutineAddSheet } from "../routine/routine-add-sheet";
 import "./task-add-sheet.css";
 
 export function TaskAddSheet({
   sections,
   dailySections,
+  onCreateRoutine,
   onSubmit,
   onClose,
 }: {
   sections: readonly Section[];
   dailySections: readonly DailySection[];
+  onCreateRoutine: (
+    input: Omit<RoutineInput, "sectionId">,
+  ) => Promise<Routine | undefined>;
   onSubmit: (
     dailySectionId: DailySection["id"],
     title: string,
     estimatedMinutes: number,
+    routineId: Routine["id"] | null,
   ) => void;
   onClose: () => void;
 }) {
@@ -31,6 +37,8 @@ export function TaskAddSheet({
   );
   const [estimatedMinutes, setEstimatedMinutes] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [routineId, setRoutineId] = useState<Routine["id"] | null>(null);
+  const [draft, setDraft] = useState<TaskSuggestion | null>(null);
   const suggestions = useTaskSuggestions(title);
 
   const applySuggestion = (suggestion: TaskSuggestion) => {
@@ -41,11 +49,27 @@ export function TaskAddSheet({
     );
     if (matched !== undefined) setDailySectionId(matched.id);
     setShowSuggestions(false);
+    // 過去タスク由来なら、実績を溜める器として無効ルーチンを先に作ってから紐付ける
+    if (suggestion.routineId === null) setDraft(suggestion);
+    else setRoutineId(suggestion.routineId);
+  };
+
+  const createRoutine = async (input: Omit<RoutineInput, "sectionId">) => {
+    const routine = await onCreateRoutine(input);
+    if (routine === undefined) return;
+    setRoutineId(routine.id);
+    setTitle(routine.name);
+    setEstimatedMinutes(String(routine.estimatedMinutes));
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    onSubmit(dailySectionId, title.trim(), Number(estimatedMinutes) || 0);
+    onSubmit(
+      dailySectionId,
+      title.trim(),
+      Number(estimatedMinutes) || 0,
+      routineId,
+    );
     onClose();
   };
 
@@ -77,6 +101,8 @@ export function TaskAddSheet({
             onChange={(event) => {
               setTitle(event.target.value);
               setShowSuggestions(true);
+              // 手入力で候補から離れたらルーチンの紐付けも外す
+              setRoutineId(null);
             }}
             onFocus={() => setShowSuggestions(true)}
             onBlur={() => setShowSuggestions(false)}
@@ -140,6 +166,19 @@ export function TaskAddSheet({
           追加
         </button>
       </form>
+
+      {draft !== null && (
+        <RoutineAddSheet
+          title="ルーチンを作成（無効）"
+          initialName={draft.title}
+          initialEstimatedMinutes={draft.estimatedMinutes}
+          initialEnabled={false}
+          onSubmit={(input) => {
+            void createRoutine(input);
+          }}
+          onClose={() => setDraft(null)}
+        />
+      )}
     </div>
   );
 }

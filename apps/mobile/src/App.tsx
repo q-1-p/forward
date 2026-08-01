@@ -84,15 +84,11 @@ function Main() {
       estimatedMinutes: number;
       scheduledStartTime: string;
       frequency: RoutineFrequency;
+      enabled: boolean;
     },
   ) => {
     api
-      .convertTaskToRoutine(taskId, {
-        name: input.name,
-        estimatedMinutes: input.estimatedMinutes,
-        scheduledStartTime: input.scheduledStartTime,
-        frequency: input.frequency,
-      })
+      .convertTaskToRoutine(taskId, input)
       .then(() => {
         refetchTasks();
         refetchRoutines();
@@ -147,6 +143,7 @@ function Main() {
         <TaskAddSheet
           sections={sections}
           dailySections={dailySections}
+          onCreateRoutine={addRoutine}
           onSubmit={addTask}
           onClose={() => setIsAdding(false)}
         />

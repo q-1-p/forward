@@ -61,9 +61,10 @@ const progressActions = (ctx: TaskContext) => ({
     dailySectionId: DailySection["id"],
     title: string,
     estimatedMinutes: number,
+    routineId: Task["routineId"] = null,
   ) => {
     api
-      .createTask({ title, estimatedMinutes, dailySectionId })
+      .createTask({ title, estimatedMinutes, dailySectionId, routineId })
       .then((task) => ctx.setTasks((prev) => [...prev, task]))
       .catch(console.error);
   },

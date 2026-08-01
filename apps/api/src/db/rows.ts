@@ -43,6 +43,7 @@ export type RoutineRow = {
   estimated_minutes: number;
   scheduled_start_time: string;
   frequency: string; // RoutineFrequencyのJSON
+  enabled: number;
 };
 
 export const toRoutine = (row: RoutineRow): Routine => ({
@@ -52,6 +53,7 @@ export const toRoutine = (row: RoutineRow): Routine => ({
   estimatedMinutes: row.estimated_minutes,
   scheduledStartTime: row.scheduled_start_time,
   frequency: JSON.parse(row.frequency) as RoutineFrequency,
+  enabled: row.enabled === 1,
 });
 
 export type TaskRow = {

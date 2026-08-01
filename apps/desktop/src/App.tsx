@@ -198,6 +198,7 @@ function Main() {
         <TaskAddDialog
           sections={sections}
           dailySections={dailySections}
+          onCreateRoutine={addRoutine}
           onSubmit={addTask}
           onClose={() => setIsAdding(false)}
         />

@@ -10,6 +10,7 @@ export type Routine = Readonly<{
   estimatedMinutes: number;
   scheduledStartTime: string; // "HH:MM"
   frequency: RoutineFrequency;
+  enabled: boolean; // 無効ならタスクを自動生成しない
 }>;
 
 export const Routine = {
@@ -19,9 +20,11 @@ export const Routine = {
     estimatedMinutes: number;
     scheduledStartTime: string;
     frequency: RoutineFrequency;
+    enabled?: boolean;
   }): Routine => ({
     id: RoutineId(crypto.randomUUID()),
     ...input,
+    enabled: input.enabled ?? true,
   }),
 
   equals: (a: Routine, b: Routine): boolean => a.id === b.id,

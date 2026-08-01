@@ -42,7 +42,12 @@ export function RoutinePage({
               className="data-table__row"
               onClick={() => onOpenRoutine(routine.id)}
             >
-              <span className="routine-page__name">{routine.name}</span>
+              <span className="routine-page__name">
+                {routine.name}
+                {!routine.enabled && (
+                  <span className="routine-page__disabled">無効</span>
+                )}
+              </span>
               <span className="data-table__cell--numeric data-table__cell--muted">
                 {routine.scheduledStartTime}
               </span>

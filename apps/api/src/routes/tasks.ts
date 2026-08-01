@@ -14,29 +14,65 @@ tasks.get("/", async (c) => {
   return c.json(rows.map(toTask));
 });
 
-// 入力中のタイトルに部分一致する過去タスク（ルーチン以外）を新しい順で候補提示
+// 入力中のタイトルに部分一致する候補。無効ルーチンと、まだルーチン化していない過去タスクの2系統。
+// 過去タスク側の見積はイレギュラー除外の平均実績（実績なしは直近の見積）を返し、
+// 無効ルーチンを作るときの初期値にする
 tasks.get("/suggestions", async (c) => {
   const q = c.req.query("q");
   if (q === undefined || q.trim() === "") return c.json([]);
+  const like = `%${q}%`;
 
-  const { results } = await c.env.DB.prepare(
-    `SELECT t.title, t.estimated_minutes, ds.section_id, MAX(t.rowid) as latest
+  const { results: routineRows } = await c.env.DB.prepare(
+    `SELECT id, name, estimated_minutes, section_id
+     FROM routines
+     WHERE enabled = 0 AND name LIKE ? COLLATE NOCASE
+     ORDER BY name
+     LIMIT 8`,
+  )
+    .bind(like)
+    .all<{
+      id: string;
+      name: string;
+      estimated_minutes: number;
+      section_id: string;
+    }>();
+
+  const { results: taskRows } = await c.env.DB.prepare(
+    `SELECT t.title,
+            COALESCE((
+              SELECT MAX(1, CAST(ROUND(AVG((julianday(t2.finished_at) - julianday(t2.started_at)) * 1440)) AS INTEGER))
+              FROM tasks t2
+              WHERE t2.title = t.title AND t2.routine_id IS NULL
+                AND t2.started_at IS NOT NULL AND t2.finished_at IS NOT NULL
+                AND (t2.is_irregular IS NULL OR t2.is_irregular = 0)
+            ), t.estimated_minutes) AS estimated_minutes,
+            ds.section_id, MAX(t.rowid) as latest
      FROM tasks t
      JOIN daily_sections ds ON ds.id = t.daily_section_id
      WHERE t.routine_id IS NULL AND t.title LIKE ? COLLATE NOCASE
+       AND NOT EXISTS (SELECT 1 FROM routines r WHERE r.name = t.title)
      GROUP BY t.title
      ORDER BY latest DESC
      LIMIT 8`,
   )
-    .bind(`%${q}%`)
+    .bind(like)
     .all<{ title: string; estimated_minutes: number; section_id: string }>();
 
   return c.json(
-    results.map((row) => ({
-      title: row.title,
-      estimatedMinutes: row.estimated_minutes,
-      sectionId: row.section_id,
-    })),
+    [
+      ...routineRows.map((row) => ({
+        title: row.name,
+        estimatedMinutes: row.estimated_minutes,
+        sectionId: row.section_id,
+        routineId: row.id,
+      })),
+      ...taskRows.map((row) => ({
+        title: row.title,
+        estimatedMinutes: row.estimated_minutes,
+        sectionId: row.section_id,
+        routineId: null,
+      })),
+    ].slice(0, 8),
   );
 });
 
@@ -45,6 +81,7 @@ type CreateTaskBody = {
   estimatedMinutes: number;
   dailySectionId: string;
   order?: number;
+  routineId?: string | null;
 };
 
 tasks.post("/", async (c) => {
@@ -52,17 +89,25 @@ tasks.post("/", async (c) => {
   const id = crypto.randomUUID();
 
   const order = body.order ?? (await nextOrder(c.env.DB, body.dailySectionId));
+  const routineId = body.routineId ?? null;
 
   await c.env.DB.prepare(
-    'INSERT INTO tasks (id, routine_id, daily_section_id, "order", title, estimated_minutes) VALUES (?, NULL, ?, ?, ?, ?)',
+    'INSERT INTO tasks (id, routine_id, daily_section_id, "order", title, estimated_minutes) VALUES (?, ?, ?, ?, ?, ?)',
   )
-    .bind(id, body.dailySectionId, order, body.title, body.estimatedMinutes)
+    .bind(
+      id,
+      routineId,
+      body.dailySectionId,
+      order,
+      body.title,
+      body.estimatedMinutes,
+    )
     .run();
 
   return c.json(
     toTask({
       id,
-      routine_id: null,
+      routine_id: routineId,
       daily_section_id: body.dailySectionId,
       order,
       title: body.title,
@@ -253,6 +298,7 @@ type ConvertToRoutineBody = {
   estimatedMinutes: number;
   scheduledStartTime: string;
   frequency: RoutineFrequency;
+  enabled?: boolean;
 };
 
 tasks.post("/:id/convert-to-routine", async (c) => {
@@ -278,10 +324,11 @@ tasks.post("/:id/convert-to-routine", async (c) => {
 
   const routineId = crypto.randomUUID();
   const frequency = JSON.stringify(body.frequency);
+  const enabled = body.enabled === false ? 0 : 1;
 
   await c.env.DB.batch([
     c.env.DB.prepare(
-      "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency, enabled) VALUES (?, ?, ?, ?, ?, ?, ?)",
     ).bind(
       routineId,
       dailySection.section_id,
@@ -289,6 +336,7 @@ tasks.post("/:id/convert-to-routine", async (c) => {
       body.estimatedMinutes,
       body.scheduledStartTime,
       frequency,
+      enabled,
     ),
     c.env.DB.prepare("UPDATE tasks SET routine_id = ? WHERE id = ?").bind(
       routineId,
@@ -305,6 +353,7 @@ tasks.post("/:id/convert-to-routine", async (c) => {
         estimated_minutes: body.estimatedMinutes,
         scheduled_start_time: body.scheduledStartTime,
         frequency,
+        enabled,
       }),
       task: toTask({ ...row, routine_id: routineId }),
     },
