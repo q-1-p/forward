@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { api } from "../lib/api";
+import { orderTasksInSection } from "../lib/task-order";
 
 type TaskContext = {
   tasks: readonly Task[];
@@ -35,12 +36,31 @@ const splitBySection = (
     .sort((a, b) => a.order - b.order),
 });
 
+// 更新後のタスクを含めてセクション内を並べ替え、サーバーのorderにも反映する
+const applySectionOrder = (ctx: TaskContext, updated: Task) => {
+  const { others, sectionTasks } = splitBySection(
+    ctx.tasks,
+    updated.id,
+    updated.dailySectionId,
+  );
+  const reordered = orderTasksInSection([...sectionTasks, updated]);
+
+  ctx.setTasks([...others, ...reordered]);
+  ctx.sync(
+    api.reorderTasks(
+      updated.dailySectionId,
+      reordered.map((t) => t.id),
+    ),
+  );
+};
+
 const progressActions = (ctx: TaskContext) => ({
   startTask: (taskId: Task["id"]) => {
     const task = ctx.tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
-    replaceTask(ctx, Task.start(task, new Date().toISOString()));
+    const started = Task.start(task, new Date().toISOString());
     ctx.sync(api.startTask(taskId));
+    applySectionOrder(ctx, started);
   },
 
   finishTask: (taskId: Task["id"], isIrregular: boolean | null = null) => {
@@ -89,35 +109,16 @@ const orderingActions = (ctx: TaskContext) => ({
   ) => {
     const task = ctx.tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
-    const updated = { ...task, ...changes };
+    // 別セクションへ移した場合、移動先では既存のorderが意味を持たないので末尾扱いにする
+    const movedToOtherSection = changes.dailySectionId !== task.dailySectionId;
+    const updated = {
+      ...task,
+      ...changes,
+      order: movedToOtherSection ? Number.MAX_SAFE_INTEGER : task.order,
+    };
 
-    if (updated.startedAt === null) {
-      replaceTask(ctx, updated);
-      ctx.sync(api.updateTask(taskId, changes));
-      return;
-    }
-
-    const { others, sectionTasks } = splitBySection(
-      ctx.tasks,
-      taskId,
-      updated.dailySectionId,
-    );
-    const reordered = [...sectionTasks, updated]
-      .sort((a, b) => a.order - b.order)
-      .sort((a, b) => {
-        if (a.startedAt === null || b.startedAt === null) return 0;
-        return a.startedAt.localeCompare(b.startedAt);
-      })
-      .map((t, order) => ({ ...t, order }));
-
-    ctx.setTasks([...others, ...reordered]);
     ctx.sync(api.updateTask(taskId, changes));
-    ctx.sync(
-      api.reorderTasks(
-        updated.dailySectionId,
-        reordered.map((t) => t.id),
-      ),
-    );
+    applySectionOrder(ctx, updated);
   },
 
   moveTask: (

@@ -8,4 +8,5 @@ export * from "./lib/auth";
 export * from "./lib/format";
 export * from "./lib/routine-frequency-input";
 export * from "./lib/schedule";
+export * from "./lib/task-order";
 export * from "./lib/task-status";
