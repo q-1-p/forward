@@ -66,7 +66,7 @@ function Main() {
     deleteTask,
     moveTask,
     refetch: refetchTasks,
-  } = useTasks(date);
+  } = useTasks(date, dailySections);
   const {
     routines,
     addRoutine,

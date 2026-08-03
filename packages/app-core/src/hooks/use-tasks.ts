@@ -1,4 +1,4 @@
-import { type DailySection, Task } from "@task/domain";
+import { DailySection, Task } from "@task/domain";
 import {
   type Dispatch,
   type SetStateAction,
@@ -7,10 +7,12 @@ import {
   useState,
 } from "react";
 import { api } from "../lib/api";
+import { toTimeInputValue } from "../lib/format";
 import { orderTasksInSection } from "../lib/task-order";
 
 type TaskContext = {
   tasks: readonly Task[];
+  dailySections: readonly DailySection[];
   setTasks: Dispatch<SetStateAction<readonly Task[]>>;
   // 楽観更新の裏でAPIを呼び、失敗したらサーバーの状態に戻す
   sync: (promise: Promise<unknown>) => void;
@@ -36,6 +38,12 @@ const splitBySection = (
     .sort((a, b) => a.order - b.order),
 });
 
+// 別セクションへ移す。移動先では既存のorderが意味を持たないので末尾扱いにする
+const movedTo = (task: Task, dailySectionId: DailySection["id"]): Task =>
+  task.dailySectionId === dailySectionId
+    ? task
+    : { ...task, dailySectionId, order: Number.MAX_SAFE_INTEGER };
+
 // 更新後のタスクを含めてセクション内を並べ替え、サーバーのorderにも反映する
 const applySectionOrder = (ctx: TaskContext, updated: Task) => {
   const { others, sectionTasks } = splitBySection(
@@ -58,7 +66,16 @@ const progressActions = (ctx: TaskContext) => ({
   startTask: (taskId: Task["id"]) => {
     const task = ctx.tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
-    const started = Task.start(task, new Date().toISOString());
+
+    // 実際に着手した時間帯のセクションへ移してから、そのセクション内を並べ替える
+    const now = new Date();
+    const current = DailySection.findForTime(
+      ctx.dailySections,
+      toTimeInputValue(now.toISOString()),
+    );
+    const moved = current === undefined ? task : movedTo(task, current.id);
+    const started = Task.start(moved, now.toISOString());
+
     ctx.sync(api.startTask(taskId));
     applySectionOrder(ctx, started);
   },
@@ -109,12 +126,9 @@ const orderingActions = (ctx: TaskContext) => ({
   ) => {
     const task = ctx.tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
-    // 別セクションへ移した場合、移動先では既存のorderが意味を持たないので末尾扱いにする
-    const movedToOtherSection = changes.dailySectionId !== task.dailySectionId;
     const updated = {
-      ...task,
+      ...movedTo(task, changes.dailySectionId),
       ...changes,
-      order: movedToOtherSection ? Number.MAX_SAFE_INTEGER : task.order,
     };
 
     ctx.sync(api.updateTask(taskId, changes));
@@ -150,7 +164,8 @@ const orderingActions = (ctx: TaskContext) => ({
   },
 });
 
-export function useTasks(date: string) {
+// dailySectionsは、開始時に「今の時間帯のセクション」へ移すために必要
+export function useTasks(date: string, dailySections: readonly DailySection[]) {
   const [tasks, setTasks] = useState<readonly Task[]>([]);
 
   const refetch = useCallback(() => {
@@ -163,6 +178,7 @@ export function useTasks(date: string) {
 
   const ctx: TaskContext = {
     tasks,
+    dailySections,
     setTasks,
     sync: (promise) => {
       promise.catch((error) => {
