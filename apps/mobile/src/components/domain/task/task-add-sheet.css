@@ -98,6 +98,23 @@
   background: var(--surface-muted);
 }
 
+.task-add-sheet__suggestion-title {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.task-add-sheet__suggestion-badge {
+  flex: none;
+  margin-right: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
 .task-add-sheet__suggestion-minutes {
   color: var(--text-muted);
   font-size: 12px;

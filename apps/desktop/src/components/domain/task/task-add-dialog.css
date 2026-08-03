@@ -37,6 +37,23 @@
   background: var(--surface-muted);
 }
 
+.task-add-dialog__suggestion-title {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.task-add-dialog__suggestion-badge {
+  flex: none;
+  align-self: center;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
 .task-add-dialog__suggestion-minutes {
   flex: none;
   color: var(--text-muted);
