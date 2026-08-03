@@ -14,7 +14,9 @@ tasks.get("/", async (c) => {
   return c.json(rows.map(toTask));
 });
 
-// 入力中のタイトルに部分一致する候補。無効ルーチンと、まだルーチン化していない過去タスクの2系統。
+// 入力中のタイトルに部分一致する候補。ルーチン（有効・無効とも）と、まだルーチン化していない過去タスクの2系統。
+// 有効ルーチンも候補に出すのは、予定日以外にやる・同じ日に追加でやる場合に、
+// 実績を既存ルーチンへ集約したまま単発のタスクを作れるようにするため。
 // 過去タスク側の見積はイレギュラー除外の平均実績（実績なしは直近の見積）を返し、
 // 無効ルーチンを作るときの初期値にする
 tasks.get("/suggestions", async (c) => {
@@ -25,8 +27,8 @@ tasks.get("/suggestions", async (c) => {
   const { results: routineRows } = await c.env.DB.prepare(
     `SELECT id, name, estimated_minutes, section_id
      FROM routines
-     WHERE enabled = 0 AND name LIKE ? COLLATE NOCASE
-     ORDER BY name
+     WHERE name LIKE ? COLLATE NOCASE
+     ORDER BY enabled DESC, name
      LIMIT 8`,
   )
     .bind(like)

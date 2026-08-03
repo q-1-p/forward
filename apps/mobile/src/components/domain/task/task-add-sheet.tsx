@@ -111,7 +111,9 @@ export function TaskAddSheet({
           {showSuggestions && suggestions.length > 0 && (
             <ul className="task-add-sheet__suggestions">
               {suggestions.map((suggestion) => (
-                <li key={suggestion.title}>
+                <li
+                  key={`${suggestion.routineId ?? "task"}:${suggestion.title}`}
+                >
                   <button
                     type="button"
                     onMouseDown={(event) => {
@@ -119,7 +121,14 @@ export function TaskAddSheet({
                       applySuggestion(suggestion);
                     }}
                   >
-                    <span>{suggestion.title}</span>
+                    <span className="task-add-sheet__suggestion-title">
+                      {suggestion.title}
+                    </span>
+                    {suggestion.routineId !== null && (
+                      <span className="task-add-sheet__suggestion-badge">
+                        ルーチン
+                      </span>
+                    )}
                     <span className="task-add-sheet__suggestion-minutes">
                       {suggestion.estimatedMinutes}分
                     </span>
