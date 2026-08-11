@@ -15,6 +15,15 @@ type RoutineChanges = {
 const sectionFor = (sections: readonly Section[], time: string) =>
   sections.findLast((s) => s.time <= time) ?? sections[0];
 
+// APIの並び順（有効が先、次に開始予定時刻の昇順）をクライアントでも再現し、
+// 有効/無効の切り替えや開始予定時刻の変更を再取得なしで画面に反映する
+const inDisplayOrder = (routines: readonly Routine[]) =>
+  [...routines].sort(
+    (a, b) =>
+      Number(b.enabled) - Number(a.enabled) ||
+      a.scheduledStartTime.localeCompare(b.scheduledStartTime),
+  );
+
 export function useRoutines(sections: readonly Section[]) {
   const [routines, setRoutines] = useState<readonly Routine[]>([]);
 
@@ -44,7 +53,7 @@ export function useRoutines(sections: readonly Section[]) {
         sectionId: section.id,
         ...input,
       });
-      setRoutines((prev) => [...prev, routine]);
+      setRoutines((prev) => inDisplayOrder([...prev, routine]));
       return routine;
     } catch (error) {
       console.error(error);
@@ -57,8 +66,10 @@ export function useRoutines(sections: readonly Section[]) {
     const withSection =
       section === undefined ? changes : { sectionId: section.id, ...changes };
     setRoutines((prev) =>
-      prev.map((routine) =>
-        routine.id === routineId ? { ...routine, ...withSection } : routine,
+      inDisplayOrder(
+        prev.map((routine) =>
+          routine.id === routineId ? { ...routine, ...withSection } : routine,
+        ),
       ),
     );
     sync(api.updateRoutine(routineId, withSection));
