@@ -27,9 +27,10 @@ const inDisplayOrder = (routines: readonly Routine[]) =>
 export function useRoutines(sections: readonly Section[]) {
   const [routines, setRoutines] = useState<readonly Routine[]>([]);
 
-  const refetch = useCallback(() => {
-    api.getRoutines().then(setRoutines).catch(console.error);
-  }, []);
+  const refetch = useCallback(
+    () => api.getRoutines().then(setRoutines).catch(console.error),
+    [],
+  );
 
   useEffect(() => {
     refetch();

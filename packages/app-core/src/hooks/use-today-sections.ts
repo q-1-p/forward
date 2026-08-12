@@ -1,5 +1,5 @@
 import type { DailySection } from "@task/domain";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
 
 // 指定日のセクション構成をAPIから取得する（daily_sectionsはAPI側で自動生成）
@@ -8,9 +8,15 @@ export function useTodaySections(date: string) {
     [],
   );
 
-  useEffect(() => {
-    api.getDailySections(date).then(setDailySections).catch(console.error);
-  }, [date]);
+  const refetch = useCallback(
+    () =>
+      api.getDailySections(date).then(setDailySections).catch(console.error),
+    [date],
+  );
 
-  return { dailySections };
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
+
+  return { dailySections, refetch };
 }

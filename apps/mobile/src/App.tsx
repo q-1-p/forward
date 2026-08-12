@@ -11,6 +11,7 @@ import {
   useTasks,
   useTodaySections,
 } from "@task/app-core";
+import { PullToRefresh } from "./components/case/pull-to-refresh";
 import { RoutineAddSheet } from "./components/domain/routine/routine-add-sheet";
 import { RoutineDetailSheet } from "./components/domain/routine/routine-detail-sheet";
 import { SectionEditSheet } from "./components/domain/section/section-edit-sheet";
@@ -51,8 +52,15 @@ function Main() {
   const [openRoutineId, setOpenRoutineId] = useState<string | null>(null);
   const [openSectionId, setOpenSectionId] = useState<string | null>(null);
   const [convertingTaskId, setConvertingTaskId] = useState<string | null>(null);
-  const { sections, addSection, updateSection, deleteSection } = useSections();
-  const { dailySections } = useTodaySections(date);
+  const {
+    sections,
+    addSection,
+    updateSection,
+    deleteSection,
+    refetch: refetchSections,
+  } = useSections();
+  const { dailySections, refetch: refetchDailySections } =
+    useTodaySections(date);
   const {
     tasks,
     startTask,
@@ -103,10 +111,19 @@ function Main() {
     finishTask(taskId, task.routineId === null ? null : false);
   };
 
+  // 表示中の画面に関わらず全データを取り直す（他端末での変更を含めて最新にする）
+  const refreshAll = () =>
+    Promise.all([
+      refetchSections(),
+      refetchDailySections(),
+      refetchTasks(),
+      refetchRoutines(),
+    ]);
+
   return (
     <div className="app">
       <SiteHeader view={view} onOpenMenu={() => setIsMenuOpen(true)} />
-      <div className="app__content">
+      <PullToRefresh className="app__content" onRefresh={refreshAll}>
         {view === "task" ? (
           <TodayPage
             date={date}
@@ -124,7 +141,7 @@ function Main() {
         ) : (
           <SectionPage sections={sections} onOpenSection={setOpenSectionId} />
         )}
-      </div>
+      </PullToRefresh>
 
       <SiteFooter
         active={view}

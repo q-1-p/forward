@@ -168,9 +168,10 @@ const orderingActions = (ctx: TaskContext) => ({
 export function useTasks(date: string, dailySections: readonly DailySection[]) {
   const [tasks, setTasks] = useState<readonly Task[]>([]);
 
-  const refetch = useCallback(() => {
-    api.getTasks(date).then(setTasks).catch(console.error);
-  }, [date]);
+  const refetch = useCallback(
+    () => api.getTasks(date).then(setTasks).catch(console.error),
+    [date],
+  );
 
   useEffect(() => {
     refetch();
