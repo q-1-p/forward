@@ -1,0 +1,53 @@
+.pull-to-refresh {
+  /* 引っ張り中に親（body）へスクロールが連鎖しないようにする */
+  overscroll-behavior-y: contain;
+}
+
+/* 高さ0のstickyにして、スクロール位置に関わらず上端に留めつつ場所を取らせない */
+.pull-to-refresh__indicator {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  height: 0;
+  pointer-events: none;
+}
+
+.pull-to-refresh__spinner {
+  position: absolute;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
+  color: var(--accent);
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+
+/* 引っ張っている間は指に追従させたいのでアニメーションさせない */
+.pull-to-refresh[data-pulling="true"] .pull-to-refresh__spinner {
+  transition: none;
+}
+
+.pull-to-refresh__icon {
+  display: flex;
+  transition: transform 100ms linear;
+}
+
+.pull-to-refresh__spinner[data-refreshing="true"] .pull-to-refresh__icon {
+  animation: pull-to-refresh-spin 700ms linear infinite;
+}
+
+@keyframes pull-to-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -10,9 +10,10 @@ const byTime = (sections: readonly Section[]) =>
 export function useSections() {
   const [sections, setSections] = useState<readonly Section[]>([]);
 
-  const refetch = useCallback(() => {
-    api.getSections().then(setSections).catch(console.error);
-  }, []);
+  const refetch = useCallback(
+    () => api.getSections().then(setSections).catch(console.error),
+    [],
+  );
 
   useEffect(() => {
     refetch();
@@ -49,5 +50,5 @@ export function useSections() {
     sync(api.deleteSection(sectionId));
   };
 
-  return { sections, addSection, updateSection, deleteSection };
+  return { sections, addSection, updateSection, deleteSection, refetch };
 }
