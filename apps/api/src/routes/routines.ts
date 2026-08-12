@@ -92,9 +92,17 @@ routines.patch("/:id", async (c) => {
   return c.json(toRoutine(updated));
 });
 
+// 生成済みタスクは実績として残すため、紐付け（routine_id）だけ外して削除する。
+// tasks.routine_id は routines(id) を参照しており、先に外さないと外部キー制約で削除できない。
+// skipped_routine_tasks は ON DELETE CASCADE で消える。
 routines.delete("/:id", async (c) => {
   const id = c.req.param("id");
-  await c.env.DB.prepare("DELETE FROM routines WHERE id = ?").bind(id).run();
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "UPDATE tasks SET routine_id = NULL WHERE routine_id = ?",
+    ).bind(id),
+    c.env.DB.prepare("DELETE FROM routines WHERE id = ?").bind(id),
+  ]);
   return c.body(null, 204);
 });
 
