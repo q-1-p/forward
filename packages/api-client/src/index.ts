@@ -154,8 +154,13 @@ const routineEndpoints = (request: Request) =>
     createRoutine: (input: RoutineInput) =>
       request<Routine>("/routines", { method: "POST", body: input }),
 
-    updateRoutine: (routineId: Routine["id"], changes: Partial<RoutineInput>) =>
-      request<Routine>(`/routines/${routineId}`, {
+    // todayは名前変更を未来のタスクへ波及させる基準日。端末のローカルタイムゾーンの日付を渡す
+    updateRoutine: (
+      routineId: Routine["id"],
+      changes: Partial<RoutineInput>,
+      today: string,
+    ) =>
+      request<Routine>(`/routines/${routineId}?today=${today}`, {
         method: "PATCH",
         body: changes,
       }),

@@ -58,8 +58,32 @@ routines.post("/", async (c) => {
   );
 });
 
+// 生成済みのルーチンタスクへ名前変更を波及させる範囲。
+// 一度開いた日のタスクは生成済みなので、名前を変えてもそのままでは旧名が残る。
+// 未来のタスクは「これからやる予定」なので新しい名前に追随させ、
+// 過去や着手済みのタスクは実績としてそのときの名前を残す（ADR-0005）。
+const renameFutureTasks = async (
+  db: D1Database,
+  routineId: string,
+  name: string,
+  today: string,
+) => {
+  await db
+    .prepare(
+      `UPDATE tasks SET title = ?
+       WHERE routine_id = ? AND started_at IS NULL AND finished_at IS NULL
+         AND daily_section_id IN (
+           SELECT id FROM daily_sections WHERE date >= ?
+         )`,
+    )
+    .bind(name, routineId, today)
+    .run();
+};
+
 routines.patch("/:id", async (c) => {
   const id = c.req.param("id");
+  // 「今日」は端末のローカルタイムゾーン基準。クライアントが渡さない場合のみUTC日付にフォールバックする
+  const today = c.req.query("today") ?? new Date().toISOString().slice(0, 10);
   const body = await c.req.json<Partial<RoutineBody>>();
   const row = await c.env.DB.prepare("SELECT * FROM routines WHERE id = ?")
     .bind(id)
@@ -89,6 +113,11 @@ routines.patch("/:id", async (c) => {
       updated.id,
     )
     .run();
+
+  if (updated.name !== row.name) {
+    await renameFutureTasks(c.env.DB, id, updated.name, today);
+  }
+
   return c.json(toRoutine(updated));
 });
 

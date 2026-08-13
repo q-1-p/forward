@@ -1,6 +1,7 @@
 import type { Routine, RoutineFrequency, Section } from "@task/domain";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { todayString } from "../lib/format";
 
 type RoutineChanges = {
   name: string;
@@ -62,7 +63,12 @@ export function useRoutines(sections: readonly Section[]) {
     }
   };
 
-  const updateRoutine = (routineId: Routine["id"], changes: RoutineChanges) => {
+  // 名前を変えると、まだ着手していない今日以降の生成済みタスクの名前もAPI側で追随する。
+  // 表示中のタスクを取り直せるよう、呼び出し側にAPI完了のPromiseを返す（失敗時もrejectしない）
+  const updateRoutine = (
+    routineId: Routine["id"],
+    changes: RoutineChanges,
+  ): Promise<void> => {
     const section = sectionFor(sections, changes.scheduledStartTime);
     const withSection =
       section === undefined ? changes : { sectionId: section.id, ...changes };
@@ -73,7 +79,12 @@ export function useRoutines(sections: readonly Section[]) {
         ),
       ),
     );
-    sync(api.updateRoutine(routineId, withSection));
+    const updating = api.updateRoutine(routineId, withSection, todayString());
+    sync(updating);
+    return updating.then(
+      () => undefined,
+      () => undefined,
+    );
   };
 
   const deleteRoutine = (routineId: Routine["id"]) => {
