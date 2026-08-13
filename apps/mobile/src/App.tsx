@@ -222,7 +222,10 @@ function Main() {
       {openRoutine !== undefined && (
         <RoutineDetailSheet
           routine={openRoutine}
-          onSave={(changes) => updateRoutine(openRoutine.id, changes)}
+          // 名前変更が未来のタスクに波及するため、更新後にタスクを取り直す
+          onSave={(changes) =>
+            updateRoutine(openRoutine.id, changes).then(refetchTasks)
+          }
           onDelete={() => deleteRoutine(openRoutine.id)}
           onClose={() => setOpenRoutineId(null)}
         />
