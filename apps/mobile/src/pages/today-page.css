@@ -134,7 +134,6 @@
 .task-row--done .task-row__status {
   background: transparent;
   color: var(--success);
-  cursor: default;
 }
 
 .task-row__body {

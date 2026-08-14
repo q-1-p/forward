@@ -89,6 +89,7 @@ export function TaskRow({
   overlay = false,
   onStart,
   onFinish,
+  onRestart,
   onChangeTitle,
   onChangeEstimate,
   onChangeTime,
@@ -103,6 +104,7 @@ export function TaskRow({
   overlay?: boolean;
   onStart: () => void;
   onFinish: () => void;
+  onRestart: () => void;
   onChangeTitle: (title: string) => void;
   onChangeEstimate: (minutes: number) => void;
   onChangeTime: (field: "startedAt" | "finishedAt", time: string) => void;
@@ -123,6 +125,8 @@ export function TaskRow({
   const handleStatusClick = () => {
     if (status === "todo") onStart();
     if (status === "doing") onFinish();
+    // 完了済みは、同じ内容の新しいタスクを開始する（繰り返しやった記録を残す）
+    if (status === "done") onRestart();
   };
 
   // 行のどこを掴んでも並び替えられる。ただしボタンと入力欄は本来の操作を優先する。
@@ -196,9 +200,12 @@ export function TaskRow({
         type="button"
         className="task-row__status"
         onClick={handleStatusClick}
-        disabled={status === "done"}
         aria-label={
-          status === "todo" ? "開始" : status === "doing" ? "完了" : "完了済み"
+          status === "todo"
+            ? "開始"
+            : status === "doing"
+              ? "完了"
+              : "同じ内容でもう一度開始"
         }
       >
         <TaskStatusIcon status={status} />

@@ -155,7 +155,6 @@
   border-color: transparent;
   background: transparent;
   color: var(--success);
-  cursor: default;
 }
 
 .task-row__title {

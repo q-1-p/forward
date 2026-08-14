@@ -62,22 +62,41 @@ const applySectionOrder = (ctx: TaskContext, updated: Task) => {
   );
 };
 
+// 実際に着手した時間帯のセクションへ移してから、そのセクション内を並べ替える
+const startNow = (ctx: TaskContext, task: Task) => {
+  const now = new Date();
+  const current = DailySection.findForTime(
+    ctx.dailySections,
+    toTimeInputValue(now.toISOString()),
+  );
+  const moved = current === undefined ? task : movedTo(task, current.id);
+
+  ctx.sync(api.startTask(task.id));
+  applySectionOrder(ctx, Task.start(moved, now.toISOString()));
+};
+
 const progressActions = (ctx: TaskContext) => ({
   startTask: (taskId: Task["id"]) => {
     const task = ctx.tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
+    startNow(ctx, task);
+  },
 
-    // 実際に着手した時間帯のセクションへ移してから、そのセクション内を並べ替える
-    const now = new Date();
-    const current = DailySection.findForTime(
-      ctx.dailySections,
-      toTimeInputValue(now.toISOString()),
-    );
-    const moved = current === undefined ? task : movedTo(task, current.id);
-    const started = Task.start(moved, now.toISOString());
+  // 完了済みタスクをもう一度やるとき。実績を残したいので元のタスクには触れず、
+  // 同じ内容の新しいタスクを作ってその場で開始する
+  restartTask: (taskId: Task["id"]) => {
+    const task = ctx.tasks.find((t) => t.id === taskId);
+    if (task === undefined) return;
 
-    ctx.sync(api.startTask(taskId));
-    applySectionOrder(ctx, started);
+    api
+      .createTask({
+        title: task.title,
+        estimatedMinutes: task.estimatedMinutes,
+        dailySectionId: task.dailySectionId,
+        routineId: task.routineId,
+      })
+      .then((created) => startNow(ctx, created))
+      .catch(console.error);
   },
 
   finishTask: (taskId: Task["id"], isIrregular: boolean | null = null) => {

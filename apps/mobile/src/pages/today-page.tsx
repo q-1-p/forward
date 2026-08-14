@@ -72,6 +72,7 @@ export function TodayPage({
   tasks,
   onStartTask,
   onFinishTask,
+  onRestartTask,
   onOpenTask,
   onMoveTask,
 }: {
@@ -82,6 +83,7 @@ export function TodayPage({
   tasks: readonly Task[];
   onStartTask: (taskId: Task["id"]) => void;
   onFinishTask: (taskId: Task["id"]) => void;
+  onRestartTask: (taskId: Task["id"]) => void;
   onOpenTask: (taskId: Task["id"]) => void;
   onMoveTask: (
     taskId: Task["id"],
@@ -240,6 +242,7 @@ export function TodayPage({
               shift={shift}
               onStartTask={onStartTask}
               onFinishTask={onFinishTask}
+              onRestartTask={onRestartTask}
               onOpenTask={onOpenTask}
             />
           );
@@ -253,6 +256,7 @@ export function TodayPage({
             overlay
             onStart={() => {}}
             onFinish={() => {}}
+            onRestart={() => {}}
             onOpenDetail={() => {}}
           />
         )}

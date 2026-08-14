@@ -11,6 +11,7 @@ export function SectionGroup({
   shift,
   onStartTask,
   onFinishTask,
+  onRestartTask,
   onOpenTask,
 }: {
   section: Section;
@@ -21,6 +22,7 @@ export function SectionGroup({
   shift: { overId: Task["id"]; direction: "up" | "down" } | null;
   onStartTask: (taskId: Task["id"]) => void;
   onFinishTask: (taskId: Task["id"]) => void;
+  onRestartTask: (taskId: Task["id"]) => void;
   onOpenTask: (taskId: Task["id"]) => void;
 }) {
   const { setNodeRef } = useDroppable({ id: `section:${dailySectionId}` });
@@ -40,6 +42,7 @@ export function SectionGroup({
             shiftDirection={shift?.overId === task.id ? shift.direction : null}
             onStart={() => onStartTask(task.id)}
             onFinish={() => onFinishTask(task.id)}
+            onRestart={() => onRestartTask(task.id)}
             onOpenDetail={() => onOpenTask(task.id)}
           />
         ))}

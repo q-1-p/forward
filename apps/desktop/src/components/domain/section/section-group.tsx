@@ -11,6 +11,7 @@ export function SectionGroup({
   shift,
   onStartTask,
   onFinishTask,
+  onRestartTask,
   onChangeTaskTitle,
   onChangeTaskEstimate,
   onChangeTaskTime,
@@ -26,6 +27,7 @@ export function SectionGroup({
   shift: { overId: Task["id"]; direction: "up" | "down" } | null;
   onStartTask: (taskId: Task["id"]) => void;
   onFinishTask: (taskId: Task["id"]) => void;
+  onRestartTask: (taskId: Task["id"]) => void;
   onChangeTaskTitle: (taskId: Task["id"], title: string) => void;
   onChangeTaskEstimate: (taskId: Task["id"], minutes: number) => void;
   onChangeTaskTime: (
@@ -76,6 +78,7 @@ export function SectionGroup({
                 }
                 onStart={() => onStartTask(task.id)}
                 onFinish={() => onFinishTask(task.id)}
+                onRestart={() => onRestartTask(task.id)}
                 onChangeTitle={(title) => onChangeTaskTitle(task.id, title)}
                 onChangeEstimate={(minutes) =>
                   onChangeTaskEstimate(task.id, minutes)

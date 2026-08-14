@@ -60,6 +60,7 @@ function Main() {
     tasks,
     startTask,
     finishTask,
+    restartTask,
     addTask,
     updateTaskDetails,
     setTaskIrregular,
@@ -169,6 +170,7 @@ function Main() {
             onAddTask={() => setIsAdding(true)}
             onStartTask={startTask}
             onFinishTask={requestFinishTask}
+            onRestartTask={restartTask}
             onChangeTaskTitle={(taskId, title) => editTask(taskId, { title })}
             onChangeTaskEstimate={(taskId, estimatedMinutes) =>
               editTask(taskId, { estimatedMinutes })

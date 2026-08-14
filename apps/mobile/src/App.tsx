@@ -65,6 +65,7 @@ function Main() {
     tasks,
     startTask,
     finishTask,
+    restartTask,
     addTask,
     updateTaskDetails,
     setTaskIrregular,
@@ -133,6 +134,7 @@ function Main() {
             tasks={tasks}
             onStartTask={startTask}
             onFinishTask={requestFinishTask}
+            onRestartTask={restartTask}
             onOpenTask={setOpenTaskId}
             onMoveTask={moveTask}
           />
