@@ -1,7 +1,7 @@
 import type { TaskSuggestion } from "@task/api-client";
 import { toTimeInputValue, useTaskSuggestions } from "@task/app-core";
 import { DailySection, type Routine, type Section } from "@task/domain";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Modal } from "../../base/modal";
 import { RoutineDialog, type RoutineInput } from "../routine/routine-dialog";
 import "./task-add-dialog.css";
@@ -38,6 +38,13 @@ export function TaskAddDialog({
   const [routineId, setRoutineId] = useState<Routine["id"] | null>(null);
   const [draft, setDraft] = useState<TaskSuggestion | null>(null);
   const suggestions = useTaskSuggestions(title);
+  const titleRef = useRef<HTMLInputElement>(null);
+
+  // showModal() のフォーカスはヘッダーの閉じるボタンに当たるため、開いた直後に奪い返す
+  // （Modal は子コンポーネントなので、この effect の時点で showModal() は済んでいる）
+  useEffect(() => {
+    titleRef.current?.focus();
+  }, []);
 
   const applySuggestion = (suggestion: TaskSuggestion) => {
     setTitle(suggestion.title);
@@ -76,8 +83,8 @@ export function TaskAddDialog({
       <Modal title="タスクを追加" onClose={onClose}>
         <form className="modal-form" onSubmit={submit}>
           <div className="task-add-dialog__title-wrap">
-            {/* showModal() が最初のフォーカス可能要素（この入力）へ自動でフォーカスする */}
             <input
+              ref={titleRef}
               className="modal-form__name"
               value={title}
               onChange={(event) => {
