@@ -54,4 +54,12 @@ export const Task = {
     if (task.startedAt === null || task.finishedAt === null) return null;
     return (Date.parse(task.finishedAt) - Date.parse(task.startedAt)) / 60_000;
   },
+
+  // 見積のうち消化しきれずに残っている分。続きをやるタスクの見積に使う。
+  // 見積を超過していた場合は0（マイナスの見積を作らない）
+  remainingMinutes: (task: Task): number => {
+    const actual = Task.actualMinutes(task);
+    if (actual === null) return task.estimatedMinutes;
+    return Math.max(0, Math.round(task.estimatedMinutes - actual));
+  },
 };

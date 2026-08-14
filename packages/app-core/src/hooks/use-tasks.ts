@@ -83,7 +83,8 @@ const progressActions = (ctx: TaskContext) => ({
   },
 
   // 完了済みタスクをもう一度やるとき。実績を残したいので元のタスクには触れず、
-  // 同じ内容の新しいタスクを作ってその場で開始する
+  // 同じ内容の新しいタスクを作ってその場で開始する。
+  // 見積は「元の見積 - 実績」（残り時間）にして、続きをやる想定に合わせる
   restartTask: (taskId: Task["id"]) => {
     const task = ctx.tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
@@ -91,7 +92,7 @@ const progressActions = (ctx: TaskContext) => ({
     api
       .createTask({
         title: task.title,
-        estimatedMinutes: task.estimatedMinutes,
+        estimatedMinutes: Task.remainingMinutes(task),
         dailySectionId: task.dailySectionId,
         routineId: task.routineId,
       })

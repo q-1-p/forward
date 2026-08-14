@@ -50,6 +50,29 @@ test("isIrregularはfinishするまでnull、finish時に渡した値が入る",
   assert.equal(finished.isIrregular, true);
 });
 
+test("remainingMinutesは見積から実績を引いた残り、超過時は0になる", () => {
+  const started = Task.start(
+    Task.create({
+      title: "foo",
+      estimatedMinutes: 30,
+      dailySectionId,
+      order: 0,
+    }),
+    "2026-07-19T09:00:00.000Z",
+  );
+  // 未完了なら見積のまま
+  assert.equal(Task.remainingMinutes(started), 30);
+
+  assert.equal(
+    Task.remainingMinutes(Task.finish(started, "2026-07-19T09:10:30.000Z")),
+    20,
+  );
+  assert.equal(
+    Task.remainingMinutes(Task.finish(started, "2026-07-19T09:40:00.000Z")),
+    0,
+  );
+});
+
 test("equalsはフィールドの内容ではなくidで比較する", () => {
   const a = Task.create({
     title: "foo",
