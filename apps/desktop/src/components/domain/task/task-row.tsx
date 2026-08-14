@@ -35,13 +35,20 @@ function InlineCell({
   onEnd?: () => void;
 }) {
   const [draft, setDraft] = useState(value);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // ドラッグ並べ替えやサーバ同期で値が変わったら追従する
   useEffect(() => setDraft(value), [value]);
 
+  // 全選択はマウント時の一度だけ。毎レンダーで呼ぶと入力のたびに選択し直され、
+  // 変換中の文字（IME）や打った文字が上書きされる
+  useEffect(() => {
+    if (focusOnMount) inputRef.current?.select();
+  }, [focusOnMount]);
+
   return (
     <input
-      ref={focusOnMount ? (node) => node?.select() : undefined}
+      ref={inputRef}
       type={type}
       className={className}
       aria-label={label}
