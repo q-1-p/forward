@@ -16,6 +16,7 @@ import {
   formatDateLabel,
   formatTime,
   parseDateString,
+  todayString,
 } from "@task/app-core";
 import { type DailySection, type Section, Task } from "@task/domain";
 import { useState } from "react";
@@ -194,6 +195,15 @@ export function TodayPage({
             <p className="today-page__date">
               {formatDateLabel(parseDateString(date))}
             </p>
+            {date !== todayString() && (
+              <button
+                type="button"
+                className="today-page__today"
+                onClick={() => onChangeDate(todayString())}
+              >
+                今日
+              </button>
+            )}
             <button
               type="button"
               className="today-page__date-nav"
