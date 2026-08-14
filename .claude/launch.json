@@ -18,7 +18,8 @@
       "name": "desktop",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "--cwd", "apps/desktop", "dev"],
-      "port": 5174
+      "port": 5174,
+      "autoPort": true
     }
   ]
 }
