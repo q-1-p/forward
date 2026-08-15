@@ -1,4 +1,5 @@
 import { useDroppable } from "@dnd-kit/core";
+import { dropTargetIdOf, type TaskDragShift } from "@task/app-core";
 import type { DailySection, Section, Task } from "@task/domain";
 import { TaskRow } from "../task/task-row";
 
@@ -27,7 +28,7 @@ export function SectionGroup({
   // セクションを跨いで探すため、判定は一覧全体を持つ側から渡してもらう
   previousFinishedAtOf: (task: Task) => string | null;
   activeTaskId: Task["id"] | null;
-  shift: { overId: Task["id"]; direction: "up" | "down" } | null;
+  shift: TaskDragShift;
   onStartTask: (taskId: Task["id"]) => void;
   onFinishTask: (taskId: Task["id"]) => void;
   onRestartTask: (taskId: Task["id"]) => void;
@@ -42,7 +43,7 @@ export function SectionGroup({
   onConvertTaskToRoutine: (taskId: Task["id"]) => void;
   onDeleteTask: (taskId: Task["id"]) => void;
 }) {
-  const { setNodeRef } = useDroppable({ id: `section:${dailySectionId}` });
+  const { setNodeRef } = useDroppable({ id: dropTargetIdOf(dailySectionId) });
 
   const estimatedTotal = tasks.reduce((sum, t) => sum + t.estimatedMinutes, 0);
 

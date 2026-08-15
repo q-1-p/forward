@@ -1,10 +1,6 @@
 import {
   DndContext,
-  type DragEndEvent,
-  type DragOverEvent,
   DragOverlay,
-  type DragStartEvent,
-  type Modifier,
   MouseSensor,
   TouchSensor,
   useSensor,
@@ -16,15 +12,14 @@ import {
   formatDateLabel,
   formatTime,
   parseDateString,
+  restrictToVerticalAxis,
   todayString,
+  useTaskDnd,
 } from "@task/app-core";
 import { type DailySection, type Section, Task } from "@task/domain";
-import { useState } from "react";
 import { SectionGroup } from "../components/domain/section/section-group";
 import { TaskRow } from "../components/domain/task/task-row";
 import "./today-page.css";
-
-type DragShift = { overId: Task["id"]; direction: "up" | "down" } | null;
 
 function ChevronIcon({ direction }: { direction: "left" | "right" }) {
   return (
@@ -92,12 +87,9 @@ export function TodayPage({
     toIndex: number,
   ) => void;
 }) {
-  const [activeTask, setActiveTask] = useState<Task | null>(null);
-  const [shift, setShift] = useState<DragShift>(null);
-
-  const restrictToVerticalAxis: Modifier = ({ transform }) => ({
-    ...transform,
-    x: 0,
+  const { activeTask, shift, tasksOf, dndContextProps } = useTaskDnd({
+    tasks,
+    onMoveTask,
   });
 
   // タッチでは長押しで並び替え開始、待機中に指が動いたら中断してブラウザの
@@ -110,85 +102,8 @@ export function TodayPage({
     }),
   );
 
-  const tasksOf = (dailySectionId: Task["dailySectionId"]) =>
-    tasks
-      .filter((t) => t.dailySectionId === dailySectionId)
-      .slice()
-      .sort((a, b) => a.order - b.order);
-
-  const handleDragStart = (event: DragStartEvent) => {
-    setActiveTask(tasks.find((t) => t.id === event.active.id) ?? null);
-  };
-
-  const handleDragOver = (event: DragOverEvent) => {
-    const { active, over } = event;
-    const overId = over?.id;
-    if (
-      over === null ||
-      overId === undefined ||
-      typeof overId !== "string" ||
-      overId.startsWith("section:") ||
-      overId === active.id
-    ) {
-      setShift(null);
-      return;
-    }
-    const activeTop = active.rect.current.translated?.top ?? 0;
-    const overTop = over.rect.top;
-    setShift({
-      overId: overId as Task["id"],
-      direction: activeTop > overTop ? "down" : "up",
-    });
-  };
-
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    const currentShift = shift;
-    setActiveTask(null);
-    setShift(null);
-    if (over === null) return;
-
-    const movingTask = tasks.find((t) => t.id === active.id);
-    if (movingTask === undefined) return;
-
-    const overId = String(over.id);
-    if (overId.startsWith("section:")) {
-      const toDailySectionId = overId.slice(
-        "section:".length,
-      ) as Task["dailySectionId"];
-      const targetTasks = tasksOf(toDailySectionId).filter(
-        (t) => t.id !== movingTask.id,
-      );
-      onMoveTask(movingTask.id, toDailySectionId, targetTasks.length);
-      return;
-    }
-
-    const overTask = tasks.find((t) => t.id === over.id);
-    if (overTask === undefined || currentShift === null) return;
-
-    const targetTasks = tasksOf(overTask.dailySectionId).filter(
-      (t) => t.id !== movingTask.id,
-    );
-    const hoveredIndex = targetTasks.findIndex((t) => t.id === overTask.id);
-    const toIndex =
-      currentShift.direction === "down" ? hoveredIndex : hoveredIndex + 1;
-
-    onMoveTask(movingTask.id, overTask.dailySectionId, toIndex);
-  };
-
   return (
-    <DndContext
-      sensors={sensors}
-      modifiers={[restrictToVerticalAxis]}
-      autoScroll={{ threshold: { x: 0, y: 0.2 } }}
-      onDragStart={handleDragStart}
-      onDragOver={handleDragOver}
-      onDragEnd={handleDragEnd}
-      onDragCancel={() => {
-        setActiveTask(null);
-        setShift(null);
-      }}
-    >
+    <DndContext sensors={sensors} {...dndContextProps}>
       <main className="today-page">
         <header className="today-page__header">
           <div className="today-page__date-row">
