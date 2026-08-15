@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { todayString } from "../lib/format";
 
-type RoutineChanges = {
+export type RoutineChanges = {
   name: string;
   estimatedMinutes: number;
   scheduledStartTime: string;

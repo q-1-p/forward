@@ -3,22 +3,14 @@ import {
   clearToken,
   combineDateAndTime,
   getToken,
-  nextTaskOf,
-  runningTaskOf,
   setToken,
   todayString,
-  useRoutines,
-  useSections,
-  useTasks,
-  useTodaySections,
+  useToday,
 } from "@task/app-core";
 import { DailySection, type Task } from "@task/domain";
 import { useState } from "react";
 import "./App.css";
-import {
-  RoutineDialog,
-  type RoutineInput,
-} from "./components/domain/routine/routine-dialog";
+import { RoutineDialog } from "./components/domain/routine/routine-dialog";
 import { SectionEditDialog } from "./components/domain/section/section-edit-dialog";
 import {
   type AppView,
@@ -57,10 +49,16 @@ function Main() {
   const [openSectionId, setOpenSectionId] = useState<string | null>(null);
   const [convertingTaskId, setConvertingTaskId] = useState<string | null>(null);
 
-  const { sections, addSection, updateSection, deleteSection } = useSections();
-  const { dailySections } = useTodaySections(date);
   const {
+    sections,
+    dailySections,
     tasks,
+    routines,
+    runningTask,
+    nextTask,
+    addSection,
+    updateSection,
+    deleteSection,
     startTask,
     finishTask,
     finishAndStartNext,
@@ -70,29 +68,15 @@ function Main() {
     setTaskIrregular,
     deleteTask,
     moveTask,
-    refetch: refetchTasks,
-  } = useTasks(date, dailySections);
-  const {
-    routines,
     addRoutine,
     updateRoutine,
     deleteRoutine,
-    refetch: refetchRoutines,
-  } = useRoutines(sections);
+    convertTaskToRoutine,
+  } = useToday(date);
 
   const openRoutine = routines.find((r) => r.id === openRoutineId);
   const openSection = sections.find((s) => s.id === openSectionId);
   const convertingTask = tasks.find((t) => t.id === convertingTaskId);
-
-  const convertTaskToRoutine = (taskId: Task["id"], input: RoutineInput) => {
-    api
-      .convertTaskToRoutine(taskId, input)
-      .then(() => {
-        refetchTasks();
-        refetchRoutines();
-      })
-      .catch(console.error);
-  };
 
   // 一覧のセルを直接編集したときの保存。変えた項目だけを差し替える
   const editTask = (
@@ -145,18 +129,6 @@ function Main() {
     });
   };
 
-  // 完了は即時記録。「イレギュラー」の申告は行の右クリックメニューで行う
-  const requestFinishTask = (taskId: Task["id"]) => {
-    const task = tasks.find((t) => t.id === taskId);
-    if (task === undefined) return;
-    finishTask(taskId, task.routineId === null ? null : false);
-  };
-
-  // 実行中タスクは表示中の日付のタスクだけを対象にする
-  const runningTask = runningTaskOf(tasks);
-  const nextTask =
-    runningTask === null ? null : nextTaskOf(tasks, dailySections, runningTask);
-
   return (
     <div className="app">
       <SiteSidebar
@@ -179,7 +151,7 @@ function Main() {
               tasks={tasks}
               onAddTask={() => setIsAdding(true)}
               onStartTask={startTask}
-              onFinishTask={requestFinishTask}
+              onFinishTask={finishTask}
               onRestartTask={restartTask}
               onChangeTaskTitle={(taskId, title) => editTask(taskId, { title })}
               onChangeTaskEstimate={(taskId, estimatedMinutes) =>
@@ -210,14 +182,10 @@ function Main() {
           <TaskRunningFooter
             task={runningTask}
             nextTaskTitle={nextTask?.title ?? null}
-            onFinish={() => requestFinishTask(runningTask.id)}
+            onFinish={() => finishTask(runningTask.id)}
             onFinishAndStartNext={() => {
               if (nextTask === null) return;
-              finishAndStartNext(
-                runningTask.id,
-                nextTask.id,
-                runningTask.routineId === null ? null : false,
-              );
+              finishAndStartNext(runningTask.id, nextTask.id);
             }}
             onSelect={() => setView("task")}
           />
@@ -258,10 +226,7 @@ function Main() {
       {openRoutine !== undefined && (
         <RoutineDialog
           routine={openRoutine}
-          // 名前変更が未来のタスクに波及するため、更新後にタスクを取り直す
-          onSave={(changes) =>
-            updateRoutine(openRoutine.id, changes).then(refetchTasks)
-          }
+          onSave={(changes) => updateRoutine(openRoutine.id, changes)}
           onDelete={() => deleteRoutine(openRoutine.id)}
           onClose={() => setOpenRoutineId(null)}
         />
