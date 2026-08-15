@@ -1,11 +1,9 @@
 import { useState } from "react";
 import "./App.css";
 import {
-  api,
-  getToken,
   previousFinishedAtOf,
-  setToken,
   todayString,
+  useAuth,
   useToday,
 } from "@task/app-core";
 import { PullToRefresh } from "./components/case/pull-to-refresh";
@@ -24,19 +22,9 @@ import { SectionPage } from "./pages/section-page";
 import { TodayPage } from "./pages/today-page";
 
 function App() {
-  const [isAuthed, setIsAuthed] = useState(() => getToken() !== null);
+  const { isAuthed, login } = useAuth();
 
-  if (!isAuthed) {
-    return (
-      <LoginPage
-        onLogin={async (password) => {
-          const { token } = await api.login(password);
-          setToken(token);
-          setIsAuthed(true);
-        }}
-      />
-    );
-  }
+  if (!isAuthed) return <LoginPage onLogin={login} />;
 
   return <Main />;
 }

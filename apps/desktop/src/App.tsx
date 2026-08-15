@@ -1,10 +1,7 @@
 import {
-  api,
-  clearToken,
   combineDateAndTime,
-  getToken,
-  setToken,
   todayString,
+  useAuth,
   useToday,
 } from "@task/app-core";
 import { DailySection, type Task } from "@task/domain";
@@ -24,24 +21,14 @@ import { SectionPage } from "./pages/section-page";
 import { TodayPage } from "./pages/today-page";
 
 function App() {
-  const [isAuthed, setIsAuthed] = useState(() => getToken() !== null);
+  const { isAuthed, login, logout } = useAuth();
 
-  if (!isAuthed) {
-    return (
-      <LoginPage
-        onLogin={async (password) => {
-          const { token } = await api.login(password);
-          setToken(token);
-          setIsAuthed(true);
-        }}
-      />
-    );
-  }
+  if (!isAuthed) return <LoginPage onLogin={login} />;
 
-  return <Main />;
+  return <Main onLogout={logout} />;
 }
 
-function Main() {
+function Main({ onLogout }: { onLogout: () => void }) {
   const [view, setView] = useState<AppView>("task");
   const [date, setDate] = useState(todayString);
   const [isAdding, setIsAdding] = useState(false);
@@ -131,14 +118,7 @@ function Main() {
 
   return (
     <div className="app">
-      <SiteSidebar
-        active={view}
-        onChange={setView}
-        onLogout={() => {
-          clearToken();
-          window.location.reload();
-        }}
-      />
+      <SiteSidebar active={view} onChange={setView} onLogout={onLogout} />
 
       <div className="app__body">
         <div className="app__content">
