@@ -137,7 +137,7 @@ export function TaskDetailSheet({
                   handleStartedAtChange(toTimeInputValue(previousFinishedAt))
                 }
               >
-                前タスクの終了
+                前タスクの終了時刻
               </button>
             )}
             <input

@@ -294,7 +294,7 @@ export function TaskRow({
                   setMenuAt(null);
                 }}
               >
-                開始を前タスクの終了に合わせる
+                開始時間を前タスクの終了に合わせる
               </button>
             )}
             {canMarkIrregular && (
