@@ -1,19 +1,19 @@
 import { useState } from "react";
 import "./login-page.css";
 
-type Props = {
+export function LoginPage({
+  onLogin,
+}: {
   onLogin: (password: string) => Promise<void>;
-};
-
-export function LoginPage({ onLogin }: Props) {
+}) {
   const [password, setPassword] = useState("");
   const [hasError, setHasError] = useState(false);
 
   return (
     <form
       className="login-page"
-      onSubmit={(e) => {
-        e.preventDefault();
+      onSubmit={(event) => {
+        event.preventDefault();
         setHasError(false);
         onLogin(password).catch(() => setHasError(true));
       }}
@@ -24,7 +24,7 @@ export function LoginPage({ onLogin }: Props) {
         type="password"
         placeholder="パスワード"
         value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        onChange={(event) => setPassword(event.target.value)}
       />
       {hasError && <p className="login-page__error">パスワードが違います</p>}
       <button
