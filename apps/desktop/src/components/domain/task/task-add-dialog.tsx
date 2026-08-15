@@ -1,7 +1,6 @@
-import type { TaskSuggestion } from "@task/api-client";
-import { toTimeInputValue, useTaskSuggestions } from "@task/app-core";
-import { DailySection, type Routine, type Section } from "@task/domain";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useTaskDraft } from "@task/app-core";
+import type { DailySection, Routine, Section } from "@task/domain";
+import { useEffect, useRef } from "react";
 import { Modal } from "../../base/modal";
 import { RoutineDialog, type RoutineInput } from "../routine/routine-dialog";
 import "./task-add-dialog.css";
@@ -24,20 +23,12 @@ export function TaskAddDialog({
   ) => void;
   onClose: () => void;
 }) {
-  const [title, setTitle] = useState("");
-  const [dailySectionId, setDailySectionId] = useState<DailySection["id"]>(
-    (
-      DailySection.findForTime(
-        dailySections,
-        toTimeInputValue(new Date().toISOString()),
-      ) ?? dailySections[0]
-    )?.id,
-  );
-  const [estimatedMinutes, setEstimatedMinutes] = useState("");
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [routineId, setRoutineId] = useState<Routine["id"] | null>(null);
-  const [draft, setDraft] = useState<TaskSuggestion | null>(null);
-  const suggestions = useTaskSuggestions(title);
+  const draft = useTaskDraft({
+    dailySections,
+    onCreateRoutine,
+    onSubmit,
+    onClose,
+  });
   const titleRef = useRef<HTMLInputElement>(null);
 
   // showModal() のフォーカスはヘッダーの閉じるボタンに当たるため、開いた直後に奪い返す
@@ -46,60 +37,23 @@ export function TaskAddDialog({
     titleRef.current?.focus();
   }, []);
 
-  const applySuggestion = (suggestion: TaskSuggestion) => {
-    setTitle(suggestion.title);
-    setEstimatedMinutes(String(suggestion.estimatedMinutes));
-    const matched = dailySections.find(
-      (ds) => ds.sectionId === suggestion.sectionId,
-    );
-    if (matched !== undefined) setDailySectionId(matched.id);
-    setShowSuggestions(false);
-    // 過去タスク由来なら、実績を溜める器として無効ルーチンを先に作ってから紐付ける
-    if (suggestion.routineId === null) setDraft(suggestion);
-    else setRoutineId(suggestion.routineId);
-  };
-
-  const createRoutine = async (input: RoutineInput) => {
-    const routine = await onCreateRoutine(input);
-    if (routine === undefined) return;
-    setRoutineId(routine.id);
-    setTitle(routine.name);
-    setEstimatedMinutes(String(routine.estimatedMinutes));
-  };
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    onSubmit(
-      dailySectionId,
-      title.trim(),
-      Number(estimatedMinutes) || 0,
-      routineId,
-    );
-    onClose();
-  };
-
   return (
     <>
       <Modal title="タスクを追加" onClose={onClose}>
-        <form className="modal-form" onSubmit={submit}>
+        <form className="modal-form" onSubmit={draft.submit}>
           <div className="task-add-dialog__title-wrap">
             <input
               ref={titleRef}
               className="modal-form__name"
-              value={title}
-              onChange={(event) => {
-                setTitle(event.target.value);
-                setShowSuggestions(true);
-                // 手入力で候補から離れたらルーチンの紐付けも外す
-                setRoutineId(null);
-              }}
-              onFocus={() => setShowSuggestions(true)}
-              onBlur={() => setShowSuggestions(false)}
+              value={draft.title}
+              onChange={(event) => draft.changeTitle(event.target.value)}
+              onFocus={draft.openSuggestions}
+              onBlur={draft.hideSuggestions}
               placeholder="タスク名"
             />
-            {showSuggestions && suggestions.length > 0 && (
+            {draft.suggestions.length > 0 && (
               <ul className="task-add-dialog__suggestions">
-                {suggestions.map((suggestion) => (
+                {draft.suggestions.map((suggestion) => (
                   <li
                     key={`${suggestion.routineId ?? "task"}:${suggestion.title}`}
                   >
@@ -107,7 +61,7 @@ export function TaskAddDialog({
                       type="button"
                       onMouseDown={(event) => {
                         event.preventDefault();
-                        applySuggestion(suggestion);
+                        draft.applySuggestion(suggestion);
                       }}
                     >
                       <span className="task-add-dialog__suggestion-title">
@@ -131,9 +85,11 @@ export function TaskAddDialog({
           <label className="modal-form__field">
             <span>セクション</span>
             <select
-              value={dailySectionId}
+              value={draft.dailySectionId}
               onChange={(event) =>
-                setDailySectionId(event.target.value as DailySection["id"])
+                draft.setDailySectionId(
+                  event.target.value as DailySection["id"],
+                )
               }
             >
               {dailySections.map((dailySection) => {
@@ -154,8 +110,10 @@ export function TaskAddDialog({
             <input
               type="number"
               min="0"
-              value={estimatedMinutes}
-              onChange={(event) => setEstimatedMinutes(event.target.value)}
+              value={draft.estimatedMinutes}
+              onChange={(event) =>
+                draft.setEstimatedMinutes(event.target.value)
+              }
               placeholder="0"
             />
           </label>
@@ -178,16 +136,16 @@ export function TaskAddDialog({
         </form>
       </Modal>
 
-      {draft !== null && (
+      {draft.routineDraft !== null && (
         <RoutineDialog
           title="ルーチンを作成（無効）"
-          initialName={draft.title}
-          initialEstimatedMinutes={draft.estimatedMinutes}
+          initialName={draft.routineDraft.title}
+          initialEstimatedMinutes={draft.routineDraft.estimatedMinutes}
           initialEnabled={false}
           onSave={(input) => {
-            void createRoutine(input);
+            void draft.createRoutine(input);
           }}
-          onClose={() => setDraft(null)}
+          onClose={draft.closeRoutineDraft}
         />
       )}
     </>
