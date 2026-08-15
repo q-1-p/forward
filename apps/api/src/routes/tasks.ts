@@ -1,7 +1,14 @@
 import type { RoutineFrequency } from "@task/domain";
 import { Hono } from "hono";
 import { generateRoutineTasks } from "../db/generate-routine-tasks.js";
-import { type TaskRow, toRoutine, toTask } from "../db/rows.js";
+import { insertRoutine, newRoutineRow } from "../db/routines.js";
+import { type TaskRow, toRoutine, toSqlFlag, toTask } from "../db/rows.js";
+import {
+  averageActualMinutesByTitle,
+  findTaskRow,
+  nextOrder,
+  recalcRoutineEstimate,
+} from "../db/tasks.js";
 import type { Env } from "../index.js";
 
 export const tasks = new Hono<{ Bindings: Env }>();
@@ -42,11 +49,7 @@ tasks.get("/suggestions", async (c) => {
   const { results: taskRows } = await c.env.DB.prepare(
     `SELECT t.title,
             COALESCE((
-              SELECT MAX(1, CAST(ROUND(AVG((julianday(t2.finished_at) - julianday(t2.started_at)) * 1440)) AS INTEGER))
-              FROM tasks t2
-              WHERE t2.title = t.title AND t2.routine_id IS NULL
-                AND t2.started_at IS NOT NULL AND t2.finished_at IS NOT NULL
-                AND (t2.is_irregular IS NULL OR t2.is_irregular = 0)
+              ${averageActualMinutesByTitle}
             ), t.estimated_minutes) AS estimated_minutes,
             ds.section_id, MAX(t.rowid) as latest
      FROM tasks t
@@ -122,34 +125,6 @@ tasks.post("/", async (c) => {
   );
 });
 
-// ルーチンの見積もりを、イレギュラー除外した完了実績の平均時間に追随させる
-const recalcRoutineEstimate = async (db: D1Database, routineId: string) => {
-  await db
-    .prepare(
-      `UPDATE routines SET estimated_minutes = COALESCE((
-         SELECT MAX(1, CAST(ROUND(AVG((julianday(finished_at) - julianday(started_at)) * 1440)) AS INTEGER))
-         FROM tasks
-         WHERE routine_id = ? AND started_at IS NOT NULL AND finished_at IS NOT NULL
-           AND (is_irregular IS NULL OR is_irregular = 0)
-       ), estimated_minutes) WHERE id = ?`,
-    )
-    .bind(routineId, routineId)
-    .run();
-};
-
-const nextOrder = async (
-  db: D1Database,
-  dailySectionId: string,
-): Promise<number> => {
-  const row = await db
-    .prepare(
-      'SELECT MAX("order") as maxOrder FROM tasks WHERE daily_section_id = ?',
-    )
-    .bind(dailySectionId)
-    .first<{ maxOrder: number | null }>();
-  return (row?.maxOrder ?? -1) + 1;
-};
-
 type UpdateTaskBody = Partial<{
   title: string;
   estimatedMinutes: number;
@@ -163,9 +138,7 @@ type UpdateTaskBody = Partial<{
 tasks.patch("/:id", async (c) => {
   const id = c.req.param("id");
   const body = await c.req.json<UpdateTaskBody>();
-  const row = await c.env.DB.prepare("SELECT * FROM tasks WHERE id = ?")
-    .bind(id)
-    .first<TaskRow>();
+  const row = await findTaskRow(c.env.DB, id);
   if (row === null) return c.json({ error: "not found" }, 404);
 
   const updated: TaskRow = {
@@ -175,13 +148,9 @@ tasks.patch("/:id", async (c) => {
     daily_section_id: body.dailySectionId ?? row.daily_section_id,
     order: body.order ?? row.order,
     is_irregular:
-      body.isIrregular !== undefined
-        ? body.isIrregular === null
-          ? null
-          : body.isIrregular
-            ? 1
-            : 0
-        : row.is_irregular,
+      body.isIrregular === undefined
+        ? row.is_irregular
+        : toSqlFlag(body.isIrregular),
     started_at: body.startedAt !== undefined ? body.startedAt : row.started_at,
     finished_at:
       body.finishedAt !== undefined ? body.finishedAt : row.finished_at,
@@ -231,9 +200,7 @@ tasks.post("/:id/start", async (c) => {
   await c.env.DB.prepare("UPDATE tasks SET started_at = ? WHERE id = ?")
     .bind(startedAt, id)
     .run();
-  const row = await c.env.DB.prepare("SELECT * FROM tasks WHERE id = ?")
-    .bind(id)
-    .first<TaskRow>();
+  const row = await findTaskRow(c.env.DB, id);
   if (row === null) return c.json({ error: "not found" }, 404);
   return c.json(toTask(row));
 });
@@ -242,9 +209,7 @@ tasks.post("/:id/finish", async (c) => {
   const id = c.req.param("id");
   type FinishBody = { finishedAt?: string; isIrregular?: boolean | null };
   const body = await c.req.json<FinishBody>().catch((): FinishBody => ({}));
-  const row = await c.env.DB.prepare("SELECT * FROM tasks WHERE id = ?")
-    .bind(id)
-    .first<TaskRow>();
+  const row = await findTaskRow(c.env.DB, id);
   if (row === null) return c.json({ error: "not found" }, 404);
   if (row.started_at === null) {
     return c.json({ error: "task not started" }, 400);
@@ -254,11 +219,11 @@ tasks.post("/:id/finish", async (c) => {
   if (finishedAt <= row.started_at) {
     return c.json({ error: "invalid time range" }, 400);
   }
-  const isIrregular = body.isIrregular ?? null;
+  const isIrregular = toSqlFlag(body.isIrregular ?? null);
   await c.env.DB.prepare(
     "UPDATE tasks SET finished_at = ?, is_irregular = ? WHERE id = ?",
   )
-    .bind(finishedAt, isIrregular === null ? null : isIrregular ? 1 : 0, id)
+    .bind(finishedAt, isIrregular, id)
     .run();
 
   if (row.routine_id !== null) {
@@ -266,11 +231,7 @@ tasks.post("/:id/finish", async (c) => {
   }
 
   return c.json(
-    toTask({
-      ...row,
-      finished_at: finishedAt,
-      is_irregular: isIrregular === null ? null : isIrregular ? 1 : 0,
-    }),
+    toTask({ ...row, finished_at: finishedAt, is_irregular: isIrregular }),
   );
 });
 
@@ -307,9 +268,7 @@ tasks.post("/:id/convert-to-routine", async (c) => {
   const id = c.req.param("id");
   const body = await c.req.json<ConvertToRoutineBody>();
 
-  const row = await c.env.DB.prepare("SELECT * FROM tasks WHERE id = ?")
-    .bind(id)
-    .first<TaskRow>();
+  const row = await findTaskRow(c.env.DB, id);
   if (row === null) return c.json({ error: "not found" }, 404);
   if (row.routine_id !== null) {
     return c.json({ error: "already a routine task" }, 400);
@@ -324,40 +283,23 @@ tasks.post("/:id/convert-to-routine", async (c) => {
     return c.json({ error: "daily section not found" }, 404);
   }
 
-  const routineId = crypto.randomUUID();
-  const frequency = JSON.stringify(body.frequency);
-  const enabled = body.enabled === false ? 0 : 1;
+  const routineRow = newRoutineRow({
+    ...body,
+    sectionId: dailySection.section_id,
+  });
 
   await c.env.DB.batch([
-    c.env.DB.prepare(
-      "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency, enabled) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    ).bind(
-      routineId,
-      dailySection.section_id,
-      body.name,
-      body.estimatedMinutes,
-      body.scheduledStartTime,
-      frequency,
-      enabled,
-    ),
+    insertRoutine(c.env.DB, routineRow),
     c.env.DB.prepare("UPDATE tasks SET routine_id = ? WHERE id = ?").bind(
-      routineId,
+      routineRow.id,
       id,
     ),
   ]);
 
   return c.json(
     {
-      routine: toRoutine({
-        id: routineId,
-        section_id: dailySection.section_id,
-        name: body.name,
-        estimated_minutes: body.estimatedMinutes,
-        scheduled_start_time: body.scheduledStartTime,
-        frequency,
-        enabled,
-      }),
-      task: toTask({ ...row, routine_id: routineId }),
+      routine: toRoutine(routineRow),
+      task: toTask({ ...row, routine_id: routineRow.id }),
     },
     201,
   );

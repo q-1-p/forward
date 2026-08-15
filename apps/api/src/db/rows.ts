@@ -79,3 +79,7 @@ export const toTask = (row: TaskRow): Task => ({
   finishedAt: row.finished_at,
   isIrregular: row.is_irregular === null ? null : row.is_irregular === 1,
 });
+
+// SQLiteにbooleanはないので0/1で持つ。nullは「未記録」の意味を持つためそのまま残す
+export const toSqlFlag = (value: boolean | null): number | null =>
+  value === null ? null : value ? 1 : 0;
