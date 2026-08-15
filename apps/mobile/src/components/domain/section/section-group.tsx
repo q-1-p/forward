@@ -1,4 +1,5 @@
 import { useDroppable } from "@dnd-kit/core";
+import { dropTargetIdOf, type TaskDragShift } from "@task/app-core";
 import type { DailySection, Section, Task } from "@task/domain";
 import { TaskRow } from "../task/task-row";
 
@@ -19,13 +20,13 @@ export function SectionGroup({
   tasks: readonly Task[];
   actualMinutesOf: (task: Task) => number | null;
   activeTaskId: Task["id"] | null;
-  shift: { overId: Task["id"]; direction: "up" | "down" } | null;
+  shift: TaskDragShift;
   onStartTask: (taskId: Task["id"]) => void;
   onFinishTask: (taskId: Task["id"]) => void;
   onRestartTask: (taskId: Task["id"]) => void;
   onOpenTask: (taskId: Task["id"]) => void;
 }) {
-  const { setNodeRef } = useDroppable({ id: `section:${dailySectionId}` });
+  const { setNodeRef } = useDroppable({ id: dropTargetIdOf(dailySectionId) });
 
   return (
     <section className="section-group">
