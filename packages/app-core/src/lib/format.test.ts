@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { combineDateAndTime, formatTime, toTimeInputValue } from "./format.js";
+import {
+  combineDateAndTime,
+  formatDuration,
+  formatTime,
+  toTimeInputValue,
+} from "./format.js";
 
 test("toTimeInputValueは既定で分まで、withSecondsで秒まで返す", () => {
   const iso = new Date(2026, 6, 28, 9, 5, 7).toISOString();
@@ -30,4 +35,12 @@ test("formatTimeは既定で分まで、withSecondsで秒まで出す", () => {
   assert.equal(formatTime(iso, true), "09:05:07");
   assert.equal(formatTime(null), "--:--");
   assert.equal(formatTime(null, true), "--:--:--");
+});
+
+test("formatDurationは符号なしのHH:MM:SSにする", () => {
+  assert.equal(formatDuration(0), "00:00:00");
+  assert.equal(formatDuration(59.9), "00:00:59");
+  assert.equal(formatDuration(887), "00:14:47");
+  assert.equal(formatDuration(3725), "01:02:05");
+  assert.equal(formatDuration(-887), "00:14:47");
 });

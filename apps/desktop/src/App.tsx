@@ -3,6 +3,8 @@ import {
   clearToken,
   combineDateAndTime,
   getToken,
+  nextTaskOf,
+  runningTaskOf,
   setToken,
   todayString,
   useRoutines,
@@ -23,6 +25,7 @@ import {
   SiteSidebar,
 } from "./components/domain/site/site-sidebar";
 import { TaskAddDialog } from "./components/domain/task/task-add-dialog";
+import { TaskRunningFooter } from "./components/domain/task/task-running-footer";
 import { LoginPage } from "./pages/login-page";
 import { RoutinePage } from "./pages/routine-page";
 import { SectionPage } from "./pages/section-page";
@@ -60,6 +63,7 @@ function Main() {
     tasks,
     startTask,
     finishTask,
+    finishAndStartNext,
     restartTask,
     addTask,
     updateTaskDetails,
@@ -148,6 +152,11 @@ function Main() {
     finishTask(taskId, task.routineId === null ? null : false);
   };
 
+  // 実行中タスクは表示中の日付のタスクだけを対象にする
+  const runningTask = runningTaskOf(tasks);
+  const nextTask =
+    runningTask === null ? null : nextTaskOf(tasks, dailySections, runningTask);
+
   return (
     <div className="app">
       <SiteSidebar
@@ -159,39 +168,58 @@ function Main() {
         }}
       />
 
-      <div className="app__content">
-        {view === "task" ? (
-          <TodayPage
-            date={date}
-            onChangeDate={setDate}
-            sections={sections}
-            dailySections={dailySections}
-            tasks={tasks}
-            onAddTask={() => setIsAdding(true)}
-            onStartTask={startTask}
-            onFinishTask={requestFinishTask}
-            onRestartTask={restartTask}
-            onChangeTaskTitle={(taskId, title) => editTask(taskId, { title })}
-            onChangeTaskEstimate={(taskId, estimatedMinutes) =>
-              editTask(taskId, { estimatedMinutes })
-            }
-            onChangeTaskTime={changeTaskTime}
-            onToggleTaskIrregular={setTaskIrregular}
-            onConvertTaskToRoutine={setConvertingTaskId}
-            onDeleteTask={deleteTask}
-            onMoveTask={moveTask}
-          />
-        ) : view === "routine" ? (
-          <RoutinePage
-            routines={routines}
-            onAddRoutine={() => setIsAdding(true)}
-            onOpenRoutine={setOpenRoutineId}
-          />
-        ) : (
-          <SectionPage
-            sections={sections}
-            onAddSection={() => setIsAdding(true)}
-            onOpenSection={setOpenSectionId}
+      <div className="app__body">
+        <div className="app__content">
+          {view === "task" ? (
+            <TodayPage
+              date={date}
+              onChangeDate={setDate}
+              sections={sections}
+              dailySections={dailySections}
+              tasks={tasks}
+              onAddTask={() => setIsAdding(true)}
+              onStartTask={startTask}
+              onFinishTask={requestFinishTask}
+              onRestartTask={restartTask}
+              onChangeTaskTitle={(taskId, title) => editTask(taskId, { title })}
+              onChangeTaskEstimate={(taskId, estimatedMinutes) =>
+                editTask(taskId, { estimatedMinutes })
+              }
+              onChangeTaskTime={changeTaskTime}
+              onToggleTaskIrregular={setTaskIrregular}
+              onConvertTaskToRoutine={setConvertingTaskId}
+              onDeleteTask={deleteTask}
+              onMoveTask={moveTask}
+            />
+          ) : view === "routine" ? (
+            <RoutinePage
+              routines={routines}
+              onAddRoutine={() => setIsAdding(true)}
+              onOpenRoutine={setOpenRoutineId}
+            />
+          ) : (
+            <SectionPage
+              sections={sections}
+              onAddSection={() => setIsAdding(true)}
+              onOpenSection={setOpenSectionId}
+            />
+          )}
+        </div>
+
+        {runningTask !== null && (
+          <TaskRunningFooter
+            task={runningTask}
+            nextTaskTitle={nextTask?.title ?? null}
+            onFinish={() => requestFinishTask(runningTask.id)}
+            onFinishAndStartNext={() => {
+              if (nextTask === null) return;
+              finishAndStartNext(
+                runningTask.id,
+                nextTask.id,
+                runningTask.routineId === null ? null : false,
+              );
+            }}
+            onSelect={() => setView("task")}
           />
         )}
       </div>

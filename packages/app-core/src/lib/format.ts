@@ -31,6 +31,15 @@ export function combineDateAndTime(dateStr: string, time: string): string {
   return new Date(y, m - 1, d, h, min, sec ?? 0).toISOString();
 }
 
+// 経過時間・残り時間の表示（HH:MM:SS）。符号は用途によって意味が変わるため呼び出し側で付ける
+export function formatDuration(seconds: number): string {
+  const total = Math.max(0, Math.floor(Math.abs(seconds)));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return [total / 3600, (total / 60) % 60, total % 60]
+    .map((n) => pad(Math.floor(n)))
+    .join(":");
+}
+
 export function formatMinutes(minutes: number | null): string {
   if (minutes === null) return "--";
   return `${Math.round(minutes)}分`;

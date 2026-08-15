@@ -1,3 +1,4 @@
+export * from "./hooks/use-now";
 export * from "./hooks/use-routines";
 export * from "./hooks/use-sections";
 export * from "./hooks/use-task-suggestions";
@@ -7,6 +8,7 @@ export * from "./lib/api";
 export * from "./lib/auth";
 export * from "./lib/format";
 export * from "./lib/routine-frequency-input";
+export * from "./lib/running-task";
 export * from "./lib/schedule";
 export * from "./lib/task-order";
 export * from "./lib/task-status";

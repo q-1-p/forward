@@ -10,6 +10,7 @@
   --accent-bg: #e5edfd;
   --on-accent: #ffffff;
   --success: #1f9d55;
+  --danger: #d64545;
 
   color-scheme: light dark;
   font:
@@ -36,6 +37,7 @@
     --accent-bg: #1c2f57;
     --on-accent: #0b0f1a;
     --success: #4ade80;
+    --danger: #f87171;
   }
 }
 
