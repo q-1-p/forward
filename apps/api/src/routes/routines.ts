@@ -1,5 +1,6 @@
 import { Routine, type RoutineFrequency, Task } from "@task/domain";
 import { Hono } from "hono";
+import { insertRoutine, newRoutineRow } from "../db/routines.js";
 import {
   type RoutineRow,
   type TaskRow,
@@ -28,34 +29,9 @@ type RoutineBody = {
 
 routines.post("/", async (c) => {
   const body = await c.req.json<RoutineBody>();
-  const id = crypto.randomUUID();
-  const frequency = JSON.stringify(body.frequency);
-  const enabled = body.enabled === false ? 0 : 1;
-  await c.env.DB.prepare(
-    "INSERT INTO routines (id, section_id, name, estimated_minutes, scheduled_start_time, frequency, enabled) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  )
-    .bind(
-      id,
-      body.sectionId,
-      body.name,
-      body.estimatedMinutes,
-      body.scheduledStartTime,
-      frequency,
-      enabled,
-    )
-    .run();
-  return c.json(
-    toRoutine({
-      id,
-      section_id: body.sectionId,
-      name: body.name,
-      estimated_minutes: body.estimatedMinutes,
-      scheduled_start_time: body.scheduledStartTime,
-      frequency,
-      enabled,
-    }),
-    201,
-  );
+  const row = newRoutineRow(body);
+  await insertRoutine(c.env.DB, row).run();
+  return c.json(toRoutine(row), 201);
 });
 
 // 生成済みのルーチンタスクへ名前変更を波及させる範囲。
