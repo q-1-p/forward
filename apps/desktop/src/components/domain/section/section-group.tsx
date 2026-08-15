@@ -7,6 +7,7 @@ export function SectionGroup({
   dailySectionId,
   tasks,
   actualMinutesOf,
+  previousFinishedAtOf,
   activeTaskId,
   shift,
   onStartTask,
@@ -23,6 +24,8 @@ export function SectionGroup({
   dailySectionId: DailySection["id"];
   tasks: readonly Task[];
   actualMinutesOf: (task: Task) => number | null;
+  // セクションを跨いで探すため、判定は一覧全体を持つ側から渡してもらう
+  previousFinishedAtOf: (task: Task) => string | null;
   activeTaskId: Task["id"] | null;
   shift: { overId: Task["id"]; direction: "up" | "down" } | null;
   onStartTask: (taskId: Task["id"]) => void;
@@ -72,6 +75,7 @@ export function SectionGroup({
                 key={task.id}
                 task={task}
                 actualMinutes={actualMinutesOf(task)}
+                previousFinishedAt={previousFinishedAtOf(task)}
                 isDragging={task.id === activeTaskId}
                 shiftDirection={
                   shift?.overId === task.id ? shift.direction : null

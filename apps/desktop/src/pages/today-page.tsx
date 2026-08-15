@@ -15,6 +15,7 @@ import {
   formatDateLabel,
   formatTime,
   parseDateString,
+  previousFinishedAtOf,
   todayString,
 } from "@task/app-core";
 import { type DailySection, type Section, Task } from "@task/domain";
@@ -249,6 +250,9 @@ export function TodayPage({
                 dailySectionId={dailySection.id}
                 tasks={tasksOf(dailySection.id)}
                 actualMinutesOf={Task.actualMinutes}
+                previousFinishedAtOf={(task) =>
+                  previousFinishedAtOf(tasks, task)
+                }
                 activeTaskId={activeTask?.id ?? null}
                 shift={shift}
                 onStartTask={onStartTask}

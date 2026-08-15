@@ -92,6 +92,22 @@
   color: var(--text-primary);
 }
 
+.task-detail-sheet__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-detail-sheet__fill-time {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .task-detail-sheet__field--checkbox {
   justify-content: flex-start;
   gap: 8px;

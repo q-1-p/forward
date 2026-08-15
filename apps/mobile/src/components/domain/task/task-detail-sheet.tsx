@@ -14,6 +14,7 @@ export function TaskDetailSheet({
   task,
   sections,
   dailySections,
+  previousFinishedAt,
   onSave,
   onDelete,
   onToggleIrregular,
@@ -23,6 +24,8 @@ export function TaskDetailSheet({
   task: Task;
   sections: readonly Section[];
   dailySections: readonly DailySection[];
+  // 直前に終わったタスクの終了時刻（ISO 8601）。開始時刻に流し込むために使う
+  previousFinishedAt: string | null;
   onSave: (changes: {
     title: string;
     estimatedMinutes: number;
@@ -124,11 +127,25 @@ export function TaskDetailSheet({
 
         <label className="task-detail-sheet__field">
           <span>開始</span>
-          <input
-            type="time"
-            value={startedAtTime}
-            onChange={(event) => handleStartedAtChange(event.target.value)}
-          />
+          <span className="task-detail-sheet__controls">
+            {/* 記録の切れ目を埋める用。前のタスクが終わった時刻をそのまま入れる */}
+            {previousFinishedAt !== null && (
+              <button
+                type="button"
+                className="task-detail-sheet__fill-time"
+                onClick={() =>
+                  handleStartedAtChange(toTimeInputValue(previousFinishedAt))
+                }
+              >
+                前タスクの終了
+              </button>
+            )}
+            <input
+              type="time"
+              value={startedAtTime}
+              onChange={(event) => handleStartedAtChange(event.target.value)}
+            />
+          </span>
         </label>
 
         <label className="task-detail-sheet__field">

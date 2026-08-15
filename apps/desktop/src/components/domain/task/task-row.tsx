@@ -84,6 +84,7 @@ function InlineCell({
 export function TaskRow({
   task,
   actualMinutes,
+  previousFinishedAt = null,
   isDragging = false,
   shiftDirection = null,
   overlay = false,
@@ -99,6 +100,8 @@ export function TaskRow({
 }: {
   task: Task;
   actualMinutes: number | null;
+  // 直前に終わったタスクの終了時刻（ISO 8601）。開始時刻に流し込むために使う
+  previousFinishedAt?: string | null;
   isDragging?: boolean;
   shiftDirection?: "up" | "down" | null;
   overlay?: boolean;
@@ -278,6 +281,22 @@ export function TaskRow({
             className="task-row__menu"
             style={{ left: menuAt.x, top: menuAt.y }}
           >
+            {/* 記録の切れ目を埋める用。前のタスクが終わった時刻をそのまま入れる */}
+            {previousFinishedAt !== null && (
+              <button
+                type="button"
+                className="task-row__menu-item"
+                onClick={() => {
+                  onChangeTime(
+                    "startedAt",
+                    toTimeInputValue(previousFinishedAt, true),
+                  );
+                  setMenuAt(null);
+                }}
+              >
+                開始を前タスクの終了に合わせる
+              </button>
+            )}
             {canMarkIrregular && (
               <button
                 type="button"
