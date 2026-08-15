@@ -1,8 +1,6 @@
-import type { RoutineInput, TaskSuggestion } from "@task/api-client";
-import { toTimeInputValue, useTaskSuggestions } from "@task/app-core";
-import type { Routine, Section } from "@task/domain";
-import { DailySection } from "@task/domain";
-import { type FormEvent, useState } from "react";
+import type { RoutineInput } from "@task/api-client";
+import { useTaskDraft } from "@task/app-core";
+import type { DailySection, Routine, Section } from "@task/domain";
 import { RoutineAddSheet } from "../routine/routine-add-sheet";
 import "./task-add-sheet.css";
 
@@ -26,52 +24,12 @@ export function TaskAddSheet({
   ) => void;
   onClose: () => void;
 }) {
-  const [title, setTitle] = useState("");
-  const [dailySectionId, setDailySectionId] = useState<DailySection["id"]>(
-    (
-      DailySection.findForTime(
-        dailySections,
-        toTimeInputValue(new Date().toISOString()),
-      ) ?? dailySections[0]
-    ).id,
-  );
-  const [estimatedMinutes, setEstimatedMinutes] = useState("");
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [routineId, setRoutineId] = useState<Routine["id"] | null>(null);
-  const [draft, setDraft] = useState<TaskSuggestion | null>(null);
-  const suggestions = useTaskSuggestions(title);
-
-  const applySuggestion = (suggestion: TaskSuggestion) => {
-    setTitle(suggestion.title);
-    setEstimatedMinutes(String(suggestion.estimatedMinutes));
-    const matched = dailySections.find(
-      (ds) => ds.sectionId === suggestion.sectionId,
-    );
-    if (matched !== undefined) setDailySectionId(matched.id);
-    setShowSuggestions(false);
-    // 過去タスク由来なら、実績を溜める器として無効ルーチンを先に作ってから紐付ける
-    if (suggestion.routineId === null) setDraft(suggestion);
-    else setRoutineId(suggestion.routineId);
-  };
-
-  const createRoutine = async (input: Omit<RoutineInput, "sectionId">) => {
-    const routine = await onCreateRoutine(input);
-    if (routine === undefined) return;
-    setRoutineId(routine.id);
-    setTitle(routine.name);
-    setEstimatedMinutes(String(routine.estimatedMinutes));
-  };
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    onSubmit(
-      dailySectionId,
-      title.trim(),
-      Number(estimatedMinutes) || 0,
-      routineId,
-    );
-    onClose();
-  };
+  const draft = useTaskDraft({
+    dailySections,
+    onCreateRoutine,
+    onSubmit,
+    onClose,
+  });
 
   return (
     <div className="task-add-sheet__overlay">
@@ -81,7 +39,7 @@ export function TaskAddSheet({
         onClick={onClose}
         aria-label="閉じる"
       />
-      <form className="task-add-sheet" onSubmit={submit}>
+      <form className="task-add-sheet" onSubmit={draft.submit}>
         <div className="task-add-sheet__header">
           <span>タスクを追加</span>
           <button
@@ -97,20 +55,15 @@ export function TaskAddSheet({
         <div className="task-add-sheet__title-wrap">
           <input
             className="task-add-sheet__title"
-            value={title}
-            onChange={(event) => {
-              setTitle(event.target.value);
-              setShowSuggestions(true);
-              // 手入力で候補から離れたらルーチンの紐付けも外す
-              setRoutineId(null);
-            }}
-            onFocus={() => setShowSuggestions(true)}
-            onBlur={() => setShowSuggestions(false)}
+            value={draft.title}
+            onChange={(event) => draft.changeTitle(event.target.value)}
+            onFocus={draft.openSuggestions}
+            onBlur={draft.hideSuggestions}
             placeholder="タスク名"
           />
-          {showSuggestions && suggestions.length > 0 && (
+          {draft.suggestions.length > 0 && (
             <ul className="task-add-sheet__suggestions">
-              {suggestions.map((suggestion) => (
+              {draft.suggestions.map((suggestion) => (
                 <li
                   key={`${suggestion.routineId ?? "task"}:${suggestion.title}`}
                 >
@@ -118,7 +71,7 @@ export function TaskAddSheet({
                     type="button"
                     onMouseDown={(event) => {
                       event.preventDefault();
-                      applySuggestion(suggestion);
+                      draft.applySuggestion(suggestion);
                     }}
                   >
                     <span className="task-add-sheet__suggestion-title">
@@ -142,9 +95,9 @@ export function TaskAddSheet({
         <label className="task-add-sheet__field">
           <span>セクション</span>
           <select
-            value={dailySectionId}
+            value={draft.dailySectionId}
             onChange={(event) =>
-              setDailySectionId(event.target.value as DailySection["id"])
+              draft.setDailySectionId(event.target.value as DailySection["id"])
             }
           >
             {dailySections.map((dailySection) => {
@@ -165,8 +118,8 @@ export function TaskAddSheet({
           <input
             type="number"
             min="0"
-            value={estimatedMinutes}
-            onChange={(event) => setEstimatedMinutes(event.target.value)}
+            value={draft.estimatedMinutes}
+            onChange={(event) => draft.setEstimatedMinutes(event.target.value)}
             placeholder="0"
           />
         </label>
@@ -176,16 +129,16 @@ export function TaskAddSheet({
         </button>
       </form>
 
-      {draft !== null && (
+      {draft.routineDraft !== null && (
         <RoutineAddSheet
           title="ルーチンを作成（無効）"
-          initialName={draft.title}
-          initialEstimatedMinutes={draft.estimatedMinutes}
+          initialName={draft.routineDraft.title}
+          initialEstimatedMinutes={draft.routineDraft.estimatedMinutes}
           initialEnabled={false}
           onSubmit={(input) => {
-            void createRoutine(input);
+            void draft.createRoutine(input);
           }}
-          onClose={() => setDraft(null)}
+          onClose={draft.closeRoutineDraft}
         />
       )}
     </div>
