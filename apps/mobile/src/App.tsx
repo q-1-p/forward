@@ -4,6 +4,8 @@ import "./App.css";
 import {
   api,
   getToken,
+  nextTaskOf,
+  runningTaskOf,
   setToken,
   todayString,
   useRoutines,
@@ -20,6 +22,7 @@ import { SiteHeader } from "./components/domain/site/site-header";
 import { SiteMenuSheet } from "./components/domain/site/site-menu-sheet";
 import { TaskAddSheet } from "./components/domain/task/task-add-sheet";
 import { TaskDetailSheet } from "./components/domain/task/task-detail-sheet";
+import { TaskRunningFooter } from "./components/domain/task/task-running-footer";
 import { LoginPage } from "./pages/login-page";
 import { RoutinePage } from "./pages/routine-page";
 import { SectionPage } from "./pages/section-page";
@@ -65,6 +68,7 @@ function Main() {
     tasks,
     startTask,
     finishTask,
+    finishAndStartNext,
     restartTask,
     addTask,
     updateTaskDetails,
@@ -112,6 +116,11 @@ function Main() {
     finishTask(taskId, task.routineId === null ? null : false);
   };
 
+  // 実行中タスクは日付を跨いで探さない（表示中の日付のタスクだけを対象にする）
+  const runningTask = runningTaskOf(tasks);
+  const nextTask =
+    runningTask === null ? null : nextTaskOf(tasks, dailySections, runningTask);
+
   // 表示中の画面に関わらず全データを取り直す（他端末での変更を含めて最新にする）
   const refreshAll = () =>
     Promise.all([
@@ -144,6 +153,26 @@ function Main() {
           <SectionPage sections={sections} onOpenSection={setOpenSectionId} />
         )}
       </PullToRefresh>
+
+      {runningTask !== null && (
+        <TaskRunningFooter
+          task={runningTask}
+          hasNextTask={nextTask !== null}
+          onFinish={() => requestFinishTask(runningTask.id)}
+          onFinishAndStartNext={() => {
+            if (nextTask === null) return;
+            finishAndStartNext(
+              runningTask.id,
+              nextTask.id,
+              runningTask.routineId === null ? null : false,
+            );
+          }}
+          onOpenDetail={() => {
+            setView("task");
+            setOpenTaskId(runningTask.id);
+          }}
+        />
+      )}
 
       <SiteFooter
         active={view}

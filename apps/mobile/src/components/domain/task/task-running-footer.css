@@ -1,0 +1,79 @@
+/* 画面下部（タブバーの上）に常駐する実行中タスクの操作バー */
+.task-running {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 16px 6px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+.task-running__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-running__title {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  color: var(--accent);
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.task-running__button {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-primary);
+  padding: 0;
+  cursor: pointer;
+}
+
+.task-running__button:disabled {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
+.task-running__bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.task-running__bar-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.task-running--overtime .task-running__bar-fill {
+  background: var(--danger);
+}
+
+.task-running__times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.task-running--overtime .task-running__remaining {
+  color: var(--danger);
+}

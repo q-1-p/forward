@@ -107,6 +107,28 @@ const progressActions = (ctx: TaskContext) => ({
     ctx.sync(api.finishTask(taskId, { isIrregular }));
   },
 
+  // 実行中タスクを完了して、続けて次のタスクを開始する（フッターの「次へ」）。
+  // 完了を反映した一覧を渡してから開始する（開始時の並べ替えで完了が消えないように）
+  finishAndStartNext: (
+    taskId: Task["id"],
+    nextTaskId: Task["id"],
+    isIrregular: boolean | null = null,
+  ) => {
+    const task = ctx.tasks.find((t) => t.id === taskId);
+    const next = ctx.tasks.find((t) => t.id === nextTaskId);
+    if (task === undefined || next === undefined) return;
+
+    const finished = Task.finish(task, new Date().toISOString(), isIrregular);
+    ctx.sync(api.finishTask(taskId, { isIrregular }));
+    startNow(
+      {
+        ...ctx,
+        tasks: ctx.tasks.map((t) => (Task.equals(t, finished) ? finished : t)),
+      },
+      next,
+    );
+  },
+
   setTaskIrregular: (taskId: Task["id"], isIrregular: boolean) => {
     const task = ctx.tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
