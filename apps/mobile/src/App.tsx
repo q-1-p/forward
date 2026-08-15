@@ -1,18 +1,12 @@
-import type { RoutineFrequency, Task } from "@task/domain";
 import { useState } from "react";
 import "./App.css";
 import {
   api,
   getToken,
-  nextTaskOf,
   previousFinishedAtOf,
-  runningTaskOf,
   setToken,
   todayString,
-  useRoutines,
-  useSections,
-  useTasks,
-  useTodaySections,
+  useToday,
 } from "@task/app-core";
 import { PullToRefresh } from "./components/case/pull-to-refresh";
 import { RoutineAddSheet } from "./components/domain/routine/routine-add-sheet";
@@ -58,15 +52,14 @@ function Main() {
   const [convertingTaskId, setConvertingTaskId] = useState<string | null>(null);
   const {
     sections,
+    dailySections,
+    tasks,
+    routines,
+    runningTask,
+    nextTask,
     addSection,
     updateSection,
     deleteSection,
-    refetch: refetchSections,
-  } = useSections();
-  const { dailySections, refetch: refetchDailySections } =
-    useTodaySections(date);
-  const {
-    tasks,
     startTask,
     finishTask,
     finishAndStartNext,
@@ -76,60 +69,17 @@ function Main() {
     setTaskIrregular,
     deleteTask,
     moveTask,
-    refetch: refetchTasks,
-  } = useTasks(date, dailySections);
-  const {
-    routines,
     addRoutine,
     updateRoutine,
     deleteRoutine,
-    refetch: refetchRoutines,
-  } = useRoutines(sections);
+    convertTaskToRoutine,
+    refreshAll,
+  } = useToday(date);
 
   const openTask = tasks.find((t) => t.id === openTaskId);
   const openRoutine = routines.find((r) => r.id === openRoutineId);
   const openSection = sections.find((s) => s.id === openSectionId);
   const convertingTask = tasks.find((t) => t.id === convertingTaskId);
-
-  const convertTaskToRoutine = (
-    taskId: Task["id"],
-    input: {
-      name: string;
-      estimatedMinutes: number;
-      scheduledStartTime: string;
-      frequency: RoutineFrequency;
-      enabled: boolean;
-    },
-  ) => {
-    api
-      .convertTaskToRoutine(taskId, input)
-      .then(() => {
-        refetchTasks();
-        refetchRoutines();
-      })
-      .catch(console.error);
-  };
-
-  // 完了は即時記録。「イレギュラー」の申告はタスク詳細シートの別動線で行う
-  const requestFinishTask = (taskId: Task["id"]) => {
-    const task = tasks.find((t) => t.id === taskId);
-    if (task === undefined) return;
-    finishTask(taskId, task.routineId === null ? null : false);
-  };
-
-  // 実行中タスクは日付を跨いで探さない（表示中の日付のタスクだけを対象にする）
-  const runningTask = runningTaskOf(tasks);
-  const nextTask =
-    runningTask === null ? null : nextTaskOf(tasks, dailySections, runningTask);
-
-  // 表示中の画面に関わらず全データを取り直す（他端末での変更を含めて最新にする）
-  const refreshAll = () =>
-    Promise.all([
-      refetchSections(),
-      refetchDailySections(),
-      refetchTasks(),
-      refetchRoutines(),
-    ]);
 
   return (
     <div className="app">
@@ -143,7 +93,7 @@ function Main() {
             dailySections={dailySections}
             tasks={tasks}
             onStartTask={startTask}
-            onFinishTask={requestFinishTask}
+            onFinishTask={finishTask}
             onRestartTask={restartTask}
             onOpenTask={setOpenTaskId}
             onMoveTask={moveTask}
@@ -159,14 +109,10 @@ function Main() {
         <TaskRunningFooter
           task={runningTask}
           hasNextTask={nextTask !== null}
-          onFinish={() => requestFinishTask(runningTask.id)}
+          onFinish={() => finishTask(runningTask.id)}
           onFinishAndStartNext={() => {
             if (nextTask === null) return;
-            finishAndStartNext(
-              runningTask.id,
-              nextTask.id,
-              runningTask.routineId === null ? null : false,
-            );
+            finishAndStartNext(runningTask.id, nextTask.id);
           }}
           onOpenDetail={() => {
             setView("task");
@@ -255,10 +201,7 @@ function Main() {
       {openRoutine !== undefined && (
         <RoutineDetailSheet
           routine={openRoutine}
-          // 名前変更が未来のタスクに波及するため、更新後にタスクを取り直す
-          onSave={(changes) =>
-            updateRoutine(openRoutine.id, changes).then(refetchTasks)
-          }
+          onSave={(changes) => updateRoutine(openRoutine.id, changes)}
           onDelete={() => deleteRoutine(openRoutine.id)}
           onClose={() => setOpenRoutineId(null)}
         />

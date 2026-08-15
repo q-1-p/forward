@@ -4,6 +4,7 @@ export * from "./hooks/use-sections";
 export * from "./hooks/use-task-dnd";
 export * from "./hooks/use-task-suggestions";
 export * from "./hooks/use-tasks";
+export * from "./hooks/use-today";
 export * from "./hooks/use-today-sections";
 export * from "./lib/api";
 export * from "./lib/auth";

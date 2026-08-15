@@ -38,6 +38,11 @@ const splitBySection = (
     .sort((a, b) => a.order - b.order),
 });
 
+// 完了時に記録するイレギュラー。ルーチンタスクは「通常どおり」から始め、
+// 申告があとから来たら setTaskIrregular で覆す。ルーチン以外は常にnull
+const initialIrregularOf = (task: Task): boolean | null =>
+  task.routineId === null ? null : false;
+
 // 別セクションへ移す。移動先では既存のorderが意味を持たないので末尾扱いにする
 const movedTo = (task: Task, dailySectionId: DailySection["id"]): Task =>
   task.dailySectionId === dailySectionId
@@ -100,24 +105,22 @@ const progressActions = (ctx: TaskContext) => ({
       .catch(console.error);
   },
 
-  finishTask: (taskId: Task["id"], isIrregular: boolean | null = null) => {
+  finishTask: (taskId: Task["id"]) => {
     const task = ctx.tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
+    const isIrregular = initialIrregularOf(task);
     replaceTask(ctx, Task.finish(task, new Date().toISOString(), isIrregular));
     ctx.sync(api.finishTask(taskId, { isIrregular }));
   },
 
   // 実行中タスクを完了して、続けて次のタスクを開始する（フッターの「次へ」）。
   // 完了を反映した一覧を渡してから開始する（開始時の並べ替えで完了が消えないように）
-  finishAndStartNext: (
-    taskId: Task["id"],
-    nextTaskId: Task["id"],
-    isIrregular: boolean | null = null,
-  ) => {
+  finishAndStartNext: (taskId: Task["id"], nextTaskId: Task["id"]) => {
     const task = ctx.tasks.find((t) => t.id === taskId);
     const next = ctx.tasks.find((t) => t.id === nextTaskId);
     if (task === undefined || next === undefined) return;
 
+    const isIrregular = initialIrregularOf(task);
     const finished = Task.finish(task, new Date().toISOString(), isIrregular);
     ctx.sync(api.finishTask(taskId, { isIrregular }));
     startNow(
