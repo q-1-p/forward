@@ -5,6 +5,7 @@ import {
   api,
   getToken,
   nextTaskOf,
+  previousFinishedAtOf,
   runningTaskOf,
   setToken,
   todayString,
@@ -225,6 +226,7 @@ function Main() {
           task={openTask}
           sections={sections}
           dailySections={dailySections}
+          previousFinishedAt={previousFinishedAtOf(tasks, openTask)}
           onSave={(changes) => updateTaskDetails(openTask.id, changes)}
           onDelete={() => deleteTask(openTask.id)}
           onToggleIrregular={(isIrregular) =>

@@ -12,3 +12,4 @@ export * from "./lib/running-task";
 export * from "./lib/schedule";
 export * from "./lib/task-order";
 export * from "./lib/task-status";
+export * from "./lib/task-time";
