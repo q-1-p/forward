@@ -1,14 +1,9 @@
 import { DailySection, Task } from "@task/domain";
-import {
-  type Dispatch,
-  type SetStateAction,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import { type Dispatch, type SetStateAction, useCallback } from "react";
 import { api } from "../lib/api";
 import { toTimeInputValue } from "../lib/format";
 import { orderTasksInSection } from "../lib/task-order";
+import { useRemoteList } from "./use-remote-list";
 
 type TaskContext = {
   tasks: readonly Task[];
@@ -211,28 +206,14 @@ const orderingActions = (ctx: TaskContext) => ({
 
 // dailySectionsは、開始時に「今の時間帯のセクション」へ移すために必要
 export function useTasks(date: string, dailySections: readonly DailySection[]) {
-  const [tasks, setTasks] = useState<readonly Task[]>([]);
+  const {
+    items: tasks,
+    setItems: setTasks,
+    refetch,
+    sync,
+  } = useRemoteList(useCallback(() => api.getTasks(date), [date]));
 
-  const refetch = useCallback(
-    () => api.getTasks(date).then(setTasks).catch(console.error),
-    [date],
-  );
-
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
-
-  const ctx: TaskContext = {
-    tasks,
-    dailySections,
-    setTasks,
-    sync: (promise) => {
-      promise.catch((error) => {
-        console.error(error);
-        refetch();
-      });
-    },
-  };
+  const ctx: TaskContext = { tasks, dailySections, setTasks, sync };
 
   return {
     tasks,

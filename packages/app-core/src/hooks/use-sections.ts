@@ -1,6 +1,7 @@
 import type { Section } from "@task/domain";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { api } from "../lib/api";
+import { useRemoteList } from "./use-remote-list";
 
 type SectionChanges = { name: string; time: string };
 
@@ -8,24 +9,12 @@ const byTime = (sections: readonly Section[]) =>
   [...sections].sort((a, b) => a.time.localeCompare(b.time));
 
 export function useSections() {
-  const [sections, setSections] = useState<readonly Section[]>([]);
-
-  const refetch = useCallback(
-    () => api.getSections().then(setSections).catch(console.error),
-    [],
-  );
-
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
-
-  // 楽観更新の裏でAPIを呼び、失敗したらサーバーの状態に戻す
-  const sync = (promise: Promise<unknown>) => {
-    promise.catch((error) => {
-      console.error(error);
-      refetch();
-    });
-  };
+  const {
+    items: sections,
+    setItems: setSections,
+    refetch,
+    sync,
+  } = useRemoteList(useCallback(() => api.getSections(), []));
 
   const addSection = (input: SectionChanges) => {
     api

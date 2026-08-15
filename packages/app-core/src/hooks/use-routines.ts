@@ -1,7 +1,8 @@
 import type { Routine, RoutineFrequency, Section } from "@task/domain";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { api } from "../lib/api";
 import { todayString } from "../lib/format";
+import { useRemoteList } from "./use-remote-list";
 
 export type RoutineChanges = {
   name: string;
@@ -26,23 +27,12 @@ const inDisplayOrder = (routines: readonly Routine[]) =>
   );
 
 export function useRoutines(sections: readonly Section[]) {
-  const [routines, setRoutines] = useState<readonly Routine[]>([]);
-
-  const refetch = useCallback(
-    () => api.getRoutines().then(setRoutines).catch(console.error),
-    [],
-  );
-
-  useEffect(() => {
-    refetch();
-  }, [refetch]);
-
-  const sync = (promise: Promise<unknown>) => {
-    promise.catch((error) => {
-      console.error(error);
-      refetch();
-    });
-  };
+  const {
+    items: routines,
+    setItems: setRoutines,
+    refetch,
+    sync,
+  } = useRemoteList(useCallback(() => api.getRoutines(), []));
 
   // 作成後のルーチンを返す（タスク追加から無効ルーチンを作る動線で、そのidをタスクに紐付ける）
   const addRoutine = async (
