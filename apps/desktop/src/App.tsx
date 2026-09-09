@@ -1,5 +1,6 @@
 import {
   combineDateAndTime,
+  shiftToDate,
   todayString,
   useAuth,
   useToday,
@@ -116,6 +117,20 @@ function Main({ onLogout }: { onLogout: () => void }) {
     });
   };
 
+  // 行メニューからの日付変更。実績時刻は時刻を保ったまま移動先の日付へずらす
+  const changeTaskDate = (taskId: Task["id"], newDate: string) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (task === undefined) return;
+    updateTaskDetails(taskId, {
+      title: task.title,
+      estimatedMinutes: task.estimatedMinutes,
+      dailySectionId: task.dailySectionId,
+      date: newDate,
+      startedAt: shiftToDate(task.startedAt, newDate),
+      finishedAt: shiftToDate(task.finishedAt, newDate),
+    });
+  };
+
   return (
     <div className="app">
       <SiteSidebar active={view} onChange={setView} onLogout={onLogout} />
@@ -138,6 +153,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
                 editTask(taskId, { estimatedMinutes })
               }
               onChangeTaskTime={changeTaskTime}
+              onChangeTaskDate={changeTaskDate}
               onToggleTaskIrregular={setTaskIrregular}
               onConvertTaskToRoutine={setConvertingTaskId}
               onDeleteTask={deleteTask}

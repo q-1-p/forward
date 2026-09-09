@@ -1,3 +1,4 @@
+import { ensureDailySections } from "./ensure-daily-sections.js";
 import type { TaskRow } from "./rows.js";
 
 // イレギュラーを除いた完了実績の平均（分）。0分にならないよう最低1分、実績がなければNULL
@@ -43,4 +44,23 @@ export const recalcRoutineEstimate = async (
     )
     .bind(routineId, routineId)
     .run();
+};
+
+// 指定日の「同じセクション」のdaily_section。移動先の日付の分が未生成なら生成する。
+// 同じセクションが無い（セクションを消したあとなど）場合は、その日の最も早いセクションへ落とす
+export const dailySectionOnDate = async (
+  db: D1Database,
+  date: string,
+  fromDailySectionId: string,
+): Promise<string | null> => {
+  const dailySections = await ensureDailySections(db, date);
+  const first = dailySections[0];
+  if (first === undefined) return null;
+
+  const from = await db
+    .prepare("SELECT section_id FROM daily_sections WHERE id = ?")
+    .bind(fromDailySectionId)
+    .first<{ section_id: string }>();
+  const same = dailySections.find((ds) => ds.section_id === from?.section_id);
+  return (same ?? first).id;
 };

@@ -116,6 +116,14 @@ const taskEndpoints = (request: Request) =>
       }>,
     ) => request<Task>(`/tasks/${taskId}`, { method: "PATCH", body: changes }),
 
+    // タスクを別の日付へ移す。移動先のdaily_sectionの解決はAPI側に任せる
+    // （画面は表示中の日付のセクションしか持っていないため）
+    moveTaskToDate: (taskId: Task["id"], date: string) =>
+      request<Task>(`/tasks/${taskId}/date`, {
+        method: "PUT",
+        body: { date },
+      }),
+
     startTask: (taskId: Task["id"]) =>
       request<Task>(`/tasks/${taskId}/start`, { method: "POST" }),
 

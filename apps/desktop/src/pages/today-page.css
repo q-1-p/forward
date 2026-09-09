@@ -300,3 +300,20 @@
 .task-row--shift-down {
   transform: translateY(6px);
 }
+
+/* メニュー内の日付変更。ラベルと入力を1行に収める */
+.task-row__menu-item--date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.task-row__menu-item--date input {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 2px 4px;
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  font-size: 12px;
+}

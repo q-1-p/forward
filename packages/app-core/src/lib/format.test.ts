@@ -4,6 +4,7 @@ import {
   combineDateAndTime,
   formatDuration,
   formatTime,
+  shiftToDate,
   toTimeInputValue,
 } from "./format.js";
 
@@ -27,6 +28,15 @@ test("combineDateAndTimeは秒なしの時刻を0秒として扱う", () => {
     combineDateAndTime("2026-07-28", "09:05"),
     new Date(2026, 6, 28, 9, 5, 0).toISOString(),
   );
+});
+
+test("shiftToDateは時刻を保ったまま日付だけを差し替える", () => {
+  const iso = new Date(2026, 6, 28, 9, 5, 7).toISOString();
+  assert.equal(
+    shiftToDate(iso, "2026-07-29"),
+    new Date(2026, 6, 29, 9, 5, 7).toISOString(),
+  );
+  assert.equal(shiftToDate(null, "2026-07-29"), null);
 });
 
 test("formatTimeは既定で分まで、withSecondsで秒まで出す", () => {

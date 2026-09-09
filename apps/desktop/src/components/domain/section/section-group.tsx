@@ -6,6 +6,7 @@ import { TaskRow } from "../task/task-row";
 export function SectionGroup({
   section,
   dailySectionId,
+  date,
   tasks,
   actualMinutesOf,
   previousFinishedAtOf,
@@ -17,12 +18,15 @@ export function SectionGroup({
   onChangeTaskTitle,
   onChangeTaskEstimate,
   onChangeTaskTime,
+  onChangeTaskDate,
   onToggleTaskIrregular,
   onConvertTaskToRoutine,
   onDeleteTask,
 }: {
   section: Section;
   dailySectionId: DailySection["id"];
+  // 一覧が表示している日付。行メニューの日付変更に渡す
+  date: string;
   tasks: readonly Task[];
   actualMinutesOf: (task: Task) => number | null;
   // セクションを跨いで探すため、判定は一覧全体を持つ側から渡してもらう
@@ -39,6 +43,7 @@ export function SectionGroup({
     field: "startedAt" | "finishedAt",
     time: string,
   ) => void;
+  onChangeTaskDate: (taskId: Task["id"], date: string) => void;
   onToggleTaskIrregular: (taskId: Task["id"], isIrregular: boolean) => void;
   onConvertTaskToRoutine: (taskId: Task["id"]) => void;
   onDeleteTask: (taskId: Task["id"]) => void;
@@ -75,6 +80,7 @@ export function SectionGroup({
               <TaskRow
                 key={task.id}
                 task={task}
+                date={date}
                 actualMinutes={actualMinutesOf(task)}
                 previousFinishedAt={previousFinishedAtOf(task)}
                 isDragging={task.id === activeTaskId}
@@ -91,6 +97,7 @@ export function SectionGroup({
                 onChangeTime={(field, time) =>
                   onChangeTaskTime(task.id, field, time)
                 }
+                onChangeDate={(newDate) => onChangeTaskDate(task.id, newDate)}
                 onToggleIrregular={(isIrregular) =>
                   onToggleTaskIrregular(task.id, isIrregular)
                 }
