@@ -31,6 +31,12 @@ export function combineDateAndTime(dateStr: string, time: string): string {
   return new Date(y, m - 1, d, h, min, sec ?? 0).toISOString();
 }
 
+// 時刻はそのままに日付だけを差し替える。タスクを別の日へ移すときに実績時刻を連れていく用
+export function shiftToDate(iso: string | null, date: string): string | null {
+  if (iso === null) return null;
+  return combineDateAndTime(date, toTimeInputValue(iso, true));
+}
+
 // 経過時間・残り時間の表示（HH:MM:SS）。符号は用途によって意味が変わるため呼び出し側で付ける
 export function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.floor(Math.abs(seconds)));

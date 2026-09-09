@@ -30,6 +30,7 @@ export function TaskDetailSheet({
     title: string;
     estimatedMinutes: number;
     dailySectionId: DailySection["id"];
+    date: string;
     startedAt: string | null;
     finishedAt: string | null;
   }) => void;
@@ -44,6 +45,10 @@ export function TaskDetailSheet({
   );
   const [dailySectionId, setDailySectionId] = useState<DailySection["id"]>(
     task.dailySectionId,
+  );
+  const [date, setDate] = useState(
+    dailySections.find((ds) => ds.id === task.dailySectionId)?.date ??
+      todayString(),
   );
   const [startedAtTime, setStartedAtTime] = useState(
     toTimeInputValue(task.startedAt),
@@ -67,15 +72,11 @@ export function TaskDetailSheet({
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const baseDate =
-      dailySections.find((ds) => ds.id === dailySectionId)?.date ??
-      todayString();
+    // 実績時刻は入力中の日付に合わせる。日付を変えたら実績もその日へ連れていく
     const startedAt =
-      startedAtTime === "" ? null : combineDateAndTime(baseDate, startedAtTime);
+      startedAtTime === "" ? null : combineDateAndTime(date, startedAtTime);
     const finishedAt =
-      finishedAtTime === ""
-        ? null
-        : combineDateAndTime(baseDate, finishedAtTime);
+      finishedAtTime === "" ? null : combineDateAndTime(date, finishedAtTime);
     if (startedAt !== null && finishedAt !== null && finishedAt <= startedAt) {
       window.alert("終了時刻は開始時刻より後にしてください");
       return;
@@ -84,6 +85,7 @@ export function TaskDetailSheet({
       title: title.trim(),
       estimatedMinutes: Number(estimatedMinutes) || 0,
       dailySectionId,
+      date,
       startedAt,
       finishedAt,
     });
@@ -183,6 +185,19 @@ export function TaskDetailSheet({
           />
         </label>
 
+        <label className="task-detail-sheet__field">
+          <span>日付</span>
+          <input
+            type="date"
+            value={date}
+            onChange={(event) => {
+              if (event.target.value !== "") setDate(event.target.value);
+            }}
+          />
+        </label>
+
+        {/* 選べるのは表示中の日付のセクション。別の日へ移すときは、
+            同じ名前のセクションへの割り当てをAPI側が引き受ける */}
         <label className="task-detail-sheet__field">
           <span>セクション</span>
           <select

@@ -83,6 +83,7 @@ function InlineCell({
 
 export function TaskRow({
   task,
+  date,
   actualMinutes,
   previousFinishedAt = null,
   isDragging = false,
@@ -94,11 +95,14 @@ export function TaskRow({
   onChangeTitle,
   onChangeEstimate,
   onChangeTime,
+  onChangeDate,
   onToggleIrregular,
   onConvertToRoutine,
   onDelete,
 }: {
   task: Task;
+  // タスクが載っている日付（"YYYY-MM-DD"）。一覧は1日分なので画面から受け取る
+  date: string;
   actualMinutes: number | null;
   // 直前に終わったタスクの終了時刻（ISO 8601）。開始時刻に流し込むために使う
   previousFinishedAt?: string | null;
@@ -111,6 +115,7 @@ export function TaskRow({
   onChangeTitle: (title: string) => void;
   onChangeEstimate: (minutes: number) => void;
   onChangeTime: (field: "startedAt" | "finishedAt", time: string) => void;
+  onChangeDate: (date: string) => void;
   onToggleIrregular: (isIrregular: boolean) => void;
   onConvertToRoutine: () => void;
   onDelete: () => void;
@@ -281,6 +286,20 @@ export function TaskRow({
             className="task-row__menu"
             style={{ left: menuAt.x, top: menuAt.y }}
           >
+            {/* 別の日へ送る。実績時刻は時刻を保ったままその日付へ付け替える */}
+            <label className="task-row__menu-item task-row__menu-item--date">
+              <span>日付</span>
+              <input
+                type="date"
+                value={date}
+                aria-label="日付"
+                onChange={(event) => {
+                  if (event.target.value === "") return;
+                  onChangeDate(event.target.value);
+                  setMenuAt(null);
+                }}
+              />
+            </label>
             {/* 記録の切れ目を埋める用。前のタスクが終わった時刻をそのまま入れる */}
             {previousFinishedAt !== null && (
               <button

@@ -5,6 +5,7 @@ import { insertRoutine, newRoutineRow } from "../db/routines.js";
 import { type TaskRow, toRoutine, toSqlFlag, toTask } from "../db/rows.js";
 import {
   averageActualMinutesByTitle,
+  dailySectionOnDate,
   findTaskRow,
   nextOrder,
   recalcRoutineEstimate,
@@ -192,6 +193,49 @@ tasks.patch("/:id", async (c) => {
   }
 
   return c.json(toTask(updated));
+});
+
+// タスクを別の日付へ移す。日付はdaily_section経由で持つため、移動先の同じセクションへ入れ直す。
+// 実績時刻の日付合わせは端末のローカルタイムゾーンが要るので、先にPATCHでクライアントから受け取る
+tasks.put("/:id/date", async (c) => {
+  const id = c.req.param("id");
+  const body = await c.req
+    .json<{ date?: string }>()
+    .catch((): { date?: string } => ({}));
+  const date = body.date;
+  // 不正な日付でdaily_sectionsを作らないよう、形式を確かめてから進む
+  if (date === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return c.json({ error: "date is required" }, 400);
+  }
+
+  const row = await findTaskRow(c.env.DB, id);
+  if (row === null) return c.json({ error: "not found" }, 404);
+
+  const dailySectionId = await dailySectionOnDate(
+    c.env.DB,
+    date,
+    row.daily_section_id,
+  );
+  if (dailySectionId === null) return c.json({ error: "no section" }, 404);
+  if (dailySectionId === row.daily_section_id) return c.json(toTask(row));
+
+  // 移動先での並びは末尾。移動元の並びは詰めないが、画面側の並べ替えでいずれ振り直される
+  const order = await nextOrder(c.env.DB, dailySectionId);
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      'UPDATE tasks SET daily_section_id = ?, "order" = ? WHERE id = ?',
+    ).bind(dailySectionId, order, id),
+    // 移動元の日にルーチンタスクが生え直さないよう、削除と同じく生成済みとして記録する
+    ...(row.routine_id === null
+      ? []
+      : [
+          c.env.DB.prepare(
+            "INSERT OR IGNORE INTO skipped_routine_tasks (daily_section_id, routine_id) VALUES (?, ?)",
+          ).bind(row.daily_section_id, row.routine_id),
+        ]),
+  ]);
+
+  return c.json(toTask({ ...row, daily_section_id: dailySectionId, order }));
 });
 
 tasks.post("/:id/start", async (c) => {

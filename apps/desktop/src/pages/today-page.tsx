@@ -49,6 +49,7 @@ export function TodayPage({
   onChangeTaskTitle,
   onChangeTaskEstimate,
   onChangeTaskTime,
+  onChangeTaskDate,
   onToggleTaskIrregular,
   onConvertTaskToRoutine,
   onDeleteTask,
@@ -70,6 +71,7 @@ export function TodayPage({
     field: "startedAt" | "finishedAt",
     time: string,
   ) => void;
+  onChangeTaskDate: (taskId: Task["id"], date: string) => void;
   onToggleTaskIrregular: (taskId: Task["id"], isIrregular: boolean) => void;
   onConvertTaskToRoutine: (taskId: Task["id"]) => void;
   onDeleteTask: (taskId: Task["id"]) => void;
@@ -163,6 +165,7 @@ export function TodayPage({
                 key={dailySection.id}
                 section={section}
                 dailySectionId={dailySection.id}
+                date={date}
                 tasks={tasksOf(dailySection.id)}
                 actualMinutesOf={Task.actualMinutes}
                 previousFinishedAtOf={(task) =>
@@ -176,6 +179,7 @@ export function TodayPage({
                 onChangeTaskTitle={onChangeTaskTitle}
                 onChangeTaskEstimate={onChangeTaskEstimate}
                 onChangeTaskTime={onChangeTaskTime}
+                onChangeTaskDate={onChangeTaskDate}
                 onToggleTaskIrregular={onToggleTaskIrregular}
                 onConvertTaskToRoutine={onConvertTaskToRoutine}
                 onDeleteTask={onDeleteTask}
@@ -189,6 +193,7 @@ export function TodayPage({
         {activeTask !== null && (
           <TaskRow
             task={activeTask}
+            date={date}
             actualMinutes={Task.actualMinutes(activeTask)}
             overlay
             onStart={() => {}}
@@ -197,6 +202,7 @@ export function TodayPage({
             onChangeTitle={() => {}}
             onChangeEstimate={() => {}}
             onChangeTime={() => {}}
+            onChangeDate={() => {}}
             onToggleIrregular={() => {}}
             onConvertToRoutine={() => {}}
             onDelete={() => {}}

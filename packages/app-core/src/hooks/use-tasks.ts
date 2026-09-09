@@ -38,6 +38,10 @@ const splitBySection = (
 const initialIrregularOf = (task: Task): boolean | null =>
   task.routineId === null ? null : false;
 
+// タスクが載っている日付。タスク自身は日付を持たず、daily_section経由でしか辿れない
+const dateOf = (ctx: TaskContext, task: Task): string | undefined =>
+  ctx.dailySections.find((ds) => ds.id === task.dailySectionId)?.date;
+
 // 別セクションへ移す。移動先では既存のorderが意味を持たないので末尾扱いにする
 const movedTo = (task: Task, dailySectionId: DailySection["id"]): Task =>
   task.dailySectionId === dailySectionId
@@ -152,26 +156,36 @@ const progressActions = (ctx: TaskContext) => ({
   },
 });
 
+// タスク詳細の編集内容。dateを渡すとその日付へ移す（省略時は日付を変えない）
+export type TaskDetailChanges = Pick<
+  Task,
+  "title" | "estimatedMinutes" | "dailySectionId" | "startedAt" | "finishedAt"
+> & { date?: string };
+
 const orderingActions = (ctx: TaskContext) => ({
-  updateTaskDetails: (
-    taskId: Task["id"],
-    changes: Pick<
-      Task,
-      | "title"
-      | "estimatedMinutes"
-      | "dailySectionId"
-      | "startedAt"
-      | "finishedAt"
-    >,
-  ) => {
+  updateTaskDetails: (taskId: Task["id"], changes: TaskDetailChanges) => {
     const task = ctx.tasks.find((t) => t.id === taskId);
     if (task === undefined) return;
+    const { date, ...taskChanges } = changes;
+
+    // 日付を変えたタスクは表示中の一覧から外れる。移動先のセクションと並び順は
+    // 画面が別の日のセクションを持たないためAPIに任せ、内容の更新だけ先に済ませる
+    if (date !== undefined && date !== dateOf(ctx, task)) {
+      ctx.setTasks((prev) => prev.filter((t) => t.id !== taskId));
+      ctx.sync(
+        api
+          .updateTask(taskId, taskChanges)
+          .then(() => api.moveTaskToDate(taskId, date)),
+      );
+      return;
+    }
+
     const updated = {
-      ...movedTo(task, changes.dailySectionId),
-      ...changes,
+      ...movedTo(task, taskChanges.dailySectionId),
+      ...taskChanges,
     };
 
-    ctx.sync(api.updateTask(taskId, changes));
+    ctx.sync(api.updateTask(taskId, taskChanges));
     applySectionOrder(ctx, updated);
   },
 
