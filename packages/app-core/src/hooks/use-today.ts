@@ -26,7 +26,7 @@ export function useToday(date: string) {
     updateRoutine,
     refetch: refetchRoutines,
     ...routineActions
-  } = useRoutines(sections);
+  } = useRoutines();
 
   // 実行中タスクは日付を跨いで探さない（表示中の日付のタスクだけを対象にする）
   const runningTask = runningTaskOf(tasks);

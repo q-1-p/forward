@@ -45,8 +45,9 @@ export function useTaskDraft({
   const applySuggestion = (suggestion: TaskSuggestion) => {
     setTitle(suggestion.title);
     setEstimatedMinutes(String(suggestion.estimatedMinutes));
-    const matched = dailySections.find(
-      (ds) => ds.sectionId === suggestion.sectionId,
+    const matched = DailySection.findForTime(
+      dailySections,
+      suggestion.sectionTime,
     );
     if (matched !== undefined) setDailySectionId(matched.id);
     setShowSuggestions(false);

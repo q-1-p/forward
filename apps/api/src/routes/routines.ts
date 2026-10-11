@@ -19,7 +19,6 @@ routines.get("/", async (c) => {
 });
 
 type RoutineBody = {
-  sectionId: string;
   name: string;
   estimatedMinutes: number;
   scheduledStartTime: string;
@@ -68,7 +67,6 @@ routines.patch("/:id", async (c) => {
 
   const updated: RoutineRow = {
     id: row.id,
-    section_id: body.sectionId ?? row.section_id,
     name: body.name ?? row.name,
     estimated_minutes: body.estimatedMinutes ?? row.estimated_minutes,
     scheduled_start_time: body.scheduledStartTime ?? row.scheduled_start_time,
@@ -77,10 +75,9 @@ routines.patch("/:id", async (c) => {
       body.enabled === undefined ? row.enabled : body.enabled === false ? 0 : 1,
   };
   await c.env.DB.prepare(
-    "UPDATE routines SET section_id = ?, name = ?, estimated_minutes = ?, scheduled_start_time = ?, frequency = ?, enabled = ? WHERE id = ?",
+    "UPDATE routines SET name = ?, estimated_minutes = ?, scheduled_start_time = ?, frequency = ?, enabled = ? WHERE id = ?",
   )
     .bind(
-      updated.section_id,
       updated.name,
       updated.estimated_minutes,
       updated.scheduled_start_time,

@@ -6,7 +6,7 @@ export function SectionPage({
   onOpenSection,
 }: {
   sections: readonly Section[];
-  onOpenSection: (sectionId: Section["id"]) => void;
+  onOpenSection: (sectionTime: Section["time"]) => void;
 }) {
   if (sections.length === 0) {
     return (
@@ -21,10 +21,10 @@ export function SectionPage({
       <div className="section-page__list">
         {sections.map((section) => (
           <button
-            key={section.id}
+            key={section.time}
             type="button"
             className="section-row"
-            onClick={() => onOpenSection(section.id)}
+            onClick={() => onOpenSection(section.time)}
           >
             <p className="section-row__title">{section.name}</p>
             <div className="section-row__meta">

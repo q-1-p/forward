@@ -3,6 +3,21 @@ import { ensureDailySections } from "./ensure-daily-sections.js";
 import type { RoutineRow, TaskRow } from "./rows.js";
 import { toRoutine } from "./rows.js";
 
+// 開始予定時刻が属するdaily_sectionを求める。
+// 開始時刻以前で最も遅いものを選び、どの開始時刻よりも前（深夜帯）は最も遅いものへ入れる。
+const dailySectionForTime = (
+  dailySections: readonly { id: string; time: string }[],
+  time: string,
+): { id: string } | undefined => {
+  const sorted = [...dailySections].sort((a, b) =>
+    a.time.localeCompare(b.time),
+  );
+  return (
+    [...sorted].reverse().find((d) => d.time <= time) ??
+    sorted[sorted.length - 1]
+  );
+};
+
 // 手動タスク含む既存タスクの末尾に積む。同一セクション内の連続生成でも重複しないよう逐次加算。
 const initialOrders = (
   existingTasks: readonly TaskRow[],
@@ -37,6 +52,7 @@ const buildTaskInsert = (
     );
 
 // 指定日のルーチンタスクのうち未生成のものを生成し、当日の全タスクを返す。
+// 配置は routine.scheduled_start_time を基準に決める（sectionの紐付けは持たない）。
 export const generateRoutineTasks = async (
   db: D1Database,
   date: string,
@@ -82,8 +98,9 @@ export const generateRoutineTasks = async (
   const inserts = [];
   for (const routine of dueRoutines) {
     if (generatedRoutineIds.has(routine.id)) continue;
-    const dailySection = dailySectionRows.find(
-      (d) => d.section_id === routine.section_id,
+    const dailySection = dailySectionForTime(
+      dailySectionRows,
+      routine.scheduled_start_time,
     );
     if (dailySection === undefined) continue;
 

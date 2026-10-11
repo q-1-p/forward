@@ -5,14 +5,13 @@ import {
   todayString,
   toTimeInputValue,
 } from "@task/app-core";
-import { DailySection, type Section, Task } from "@task/domain";
+import { DailySection, Task } from "@task/domain";
 import { type FormEvent, useState } from "react";
 import { TaskStatusIcon } from "./task-status-icon";
 import "./task-detail-sheet.css";
 
 export function TaskDetailSheet({
   task,
-  sections,
   dailySections,
   previousFinishedAt,
   onSave,
@@ -22,7 +21,6 @@ export function TaskDetailSheet({
   onClose,
 }: {
   task: Task;
-  sections: readonly Section[];
   dailySections: readonly DailySection[];
   // 直前に終わったタスクの終了時刻（ISO 8601）。開始時刻に流し込むために使う
   previousFinishedAt: string | null;
@@ -206,16 +204,11 @@ export function TaskDetailSheet({
               setDailySectionId(event.target.value as DailySection["id"])
             }
           >
-            {dailySections.map((dailySection) => {
-              const section = sections.find(
-                (s) => s.id === dailySection.sectionId,
-              );
-              return (
-                <option key={dailySection.id} value={dailySection.id}>
-                  {section?.name ?? dailySection.id}
-                </option>
-              );
-            })}
+            {dailySections.map((dailySection) => (
+              <option key={dailySection.id} value={dailySection.id}>
+                {dailySection.name}
+              </option>
+            ))}
           </select>
         </label>
 

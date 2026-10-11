@@ -7,7 +7,6 @@ import type {
 } from "@task/domain";
 
 export type RoutineInput = {
-  sectionId: Section["id"];
   name: string;
   estimatedMinutes: number;
   scheduledStartTime: string;
@@ -18,7 +17,7 @@ export type RoutineInput = {
 export type TaskSuggestion = {
   title: string;
   estimatedMinutes: number;
-  sectionId: Section["id"];
+  sectionTime: string;
   // 無効ルーチン由来ならそのid。過去タスク由来（未ルーチン化）はnull
   routineId: Routine["id"] | null;
 };
@@ -62,16 +61,18 @@ const sectionEndpoints = (request: Request) =>
       request<Section>("/sections", { method: "POST", body: input }),
 
     updateSection: (
-      sectionId: Section["id"],
+      sectionTime: Section["time"],
       changes: Partial<{ name: string; time: string }>,
     ) =>
-      request<Section>(`/sections/${sectionId}`, {
+      request<Section>(`/sections/${encodeURIComponent(sectionTime)}`, {
         method: "PATCH",
         body: changes,
       }),
 
-    deleteSection: (sectionId: Section["id"]) =>
-      request<void>(`/sections/${sectionId}`, { method: "DELETE" }),
+    deleteSection: (sectionTime: Section["time"]) =>
+      request<void>(`/sections/${encodeURIComponent(sectionTime)}`, {
+        method: "DELETE",
+      }),
 
     getDailySections: (date: string) =>
       request<DailySection[]>(`/daily-sections?date=${date}`),

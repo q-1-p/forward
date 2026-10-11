@@ -1,18 +1,16 @@
 import { useTaskDraft } from "@task/app-core";
-import type { DailySection, Routine, Section } from "@task/domain";
+import type { DailySection, Routine } from "@task/domain";
 import { useEffect, useRef } from "react";
 import { Modal } from "../../base/modal";
 import { RoutineDialog, type RoutineInput } from "../routine/routine-dialog";
 import "./task-add-dialog.css";
 
 export function TaskAddDialog({
-  sections,
   dailySections,
   onCreateRoutine,
   onSubmit,
   onClose,
 }: {
-  sections: readonly Section[];
   dailySections: readonly DailySection[];
   onCreateRoutine: (input: RoutineInput) => Promise<Routine | undefined>;
   onSubmit: (
@@ -92,16 +90,11 @@ export function TaskAddDialog({
                 )
               }
             >
-              {dailySections.map((dailySection) => {
-                const section = sections.find(
-                  (s) => s.id === dailySection.sectionId,
-                );
-                return (
-                  <option key={dailySection.id} value={dailySection.id}>
-                    {section?.name ?? dailySection.id}
-                  </option>
-                );
-              })}
+              {dailySections.map((dailySection) => (
+                <option key={dailySection.id} value={dailySection.id}>
+                  {dailySection.name}
+                </option>
+              ))}
             </select>
           </label>
 

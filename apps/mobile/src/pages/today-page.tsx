@@ -16,7 +16,7 @@ import {
   todayString,
   useTaskDnd,
 } from "@task/app-core";
-import { type DailySection, type Section, Task } from "@task/domain";
+import { type DailySection, Task } from "@task/domain";
 import { SectionGroup } from "../components/domain/section/section-group";
 import { TaskRow } from "../components/domain/task/task-row";
 import "./today-page.css";
@@ -63,7 +63,6 @@ function CalendarIcon() {
 export function TodayPage({
   date,
   onChangeDate,
-  sections,
   dailySections,
   tasks,
   onStartTask,
@@ -74,7 +73,6 @@ export function TodayPage({
 }: {
   date: string;
   onChangeDate: (date: string) => void;
-  sections: readonly Section[];
   dailySections: readonly DailySection[];
   tasks: readonly Task[];
   onStartTask: (taskId: Task["id"]) => void;
@@ -152,26 +150,21 @@ export function TodayPage({
             {formatTime(estimatedFinishAt(tasks, new Date()).toISOString())}
           </p>
         </header>
-        {dailySections.map((dailySection) => {
-          const section = sections.find((s) => s.id === dailySection.sectionId);
-          if (section === undefined) return null;
-
-          return (
-            <SectionGroup
-              key={dailySection.id}
-              section={section}
-              dailySectionId={dailySection.id}
-              tasks={tasksOf(dailySection.id)}
-              actualMinutesOf={Task.actualMinutes}
-              activeTaskId={activeTask?.id ?? null}
-              shift={shift}
-              onStartTask={onStartTask}
-              onFinishTask={onFinishTask}
-              onRestartTask={onRestartTask}
-              onOpenTask={onOpenTask}
-            />
-          );
-        })}
+        {dailySections.map((dailySection) => (
+          <SectionGroup
+            key={dailySection.id}
+            section={dailySection}
+            dailySectionId={dailySection.id}
+            tasks={tasksOf(dailySection.id)}
+            actualMinutesOf={Task.actualMinutes}
+            activeTaskId={activeTask?.id ?? null}
+            shift={shift}
+            onStartTask={onStartTask}
+            onFinishTask={onFinishTask}
+            onRestartTask={onRestartTask}
+            onOpenTask={onOpenTask}
+          />
+        ))}
       </main>
       <DragOverlay modifiers={[restrictToVerticalAxis]}>
         {activeTask !== null && (

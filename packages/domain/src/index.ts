@@ -4,6 +4,5 @@ export * from "./routine/routine-id.js";
 export * from "./section/daily-section.js";
 export * from "./section/daily-section-id.js";
 export * from "./section/section.js";
-export * from "./section/section-id.js";
 export * from "./task/task.js";
 export * from "./task/task-id.js";

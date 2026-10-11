@@ -34,7 +34,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
   const [date, setDate] = useState(todayString);
   const [isAdding, setIsAdding] = useState(false);
   const [openRoutineId, setOpenRoutineId] = useState<string | null>(null);
-  const [openSectionId, setOpenSectionId] = useState<string | null>(null);
+  const [openSectionTime, setOpenSectionTime] = useState<string | null>(null);
   const [convertingTaskId, setConvertingTaskId] = useState<string | null>(null);
 
   const {
@@ -63,7 +63,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
   } = useToday(date);
 
   const openRoutine = routines.find((r) => r.id === openRoutineId);
-  const openSection = sections.find((s) => s.id === openSectionId);
+  const openSection = sections.find((s) => s.time === openSectionTime);
   const convertingTask = tasks.find((t) => t.id === convertingTaskId);
 
   // 一覧のセルを直接編集したときの保存。変えた項目だけを差し替える
@@ -141,7 +141,6 @@ function Main({ onLogout }: { onLogout: () => void }) {
             <TodayPage
               date={date}
               onChangeDate={setDate}
-              sections={sections}
               dailySections={dailySections}
               tasks={tasks}
               onAddTask={() => setIsAdding(true)}
@@ -169,7 +168,7 @@ function Main({ onLogout }: { onLogout: () => void }) {
             <SectionPage
               sections={sections}
               onAddSection={() => setIsAdding(true)}
-              onOpenSection={setOpenSectionId}
+              onOpenSection={setOpenSectionTime}
             />
           )}
         </div>
@@ -190,7 +189,6 @@ function Main({ onLogout }: { onLogout: () => void }) {
 
       {isAdding && view === "task" && (
         <TaskAddDialog
-          sections={sections}
           dailySections={dailySections}
           onCreateRoutine={addRoutine}
           onSubmit={addTask}
@@ -231,9 +229,9 @@ function Main({ onLogout }: { onLogout: () => void }) {
       {openSection !== undefined && (
         <SectionEditDialog
           section={openSection}
-          onSave={(changes) => updateSection(openSection.id, changes)}
-          onDelete={() => deleteSection(openSection.id)}
-          onClose={() => setOpenSectionId(null)}
+          onSave={(changes) => updateSection(openSection.time, changes)}
+          onDelete={() => deleteSection(openSection.time)}
+          onClose={() => setOpenSectionTime(null)}
         />
       )}
     </div>

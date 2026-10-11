@@ -23,20 +23,25 @@ export function useSections() {
       .catch(console.error);
   };
 
-  const updateSection = (sectionId: Section["id"], changes: SectionChanges) => {
+  const updateSection = (
+    sectionTime: Section["time"],
+    changes: SectionChanges,
+  ) => {
     setSections((prev) =>
       byTime(
         prev.map((section) =>
-          section.id === sectionId ? { ...section, ...changes } : section,
+          section.time === sectionTime ? { ...section, ...changes } : section,
         ),
       ),
     );
-    sync(api.updateSection(sectionId, changes));
+    sync(api.updateSection(sectionTime, changes));
   };
 
-  const deleteSection = (sectionId: Section["id"]) => {
-    setSections((prev) => prev.filter((section) => section.id !== sectionId));
-    sync(api.deleteSection(sectionId));
+  const deleteSection = (sectionTime: Section["time"]) => {
+    setSections((prev) =>
+      prev.filter((section) => section.time !== sectionTime),
+    );
+    sync(api.deleteSection(sectionTime));
   };
 
   return { sections, addSection, updateSection, deleteSection, refetch };

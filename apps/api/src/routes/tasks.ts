@@ -33,7 +33,7 @@ tasks.get("/suggestions", async (c) => {
   const like = `%${q}%`;
 
   const { results: routineRows } = await c.env.DB.prepare(
-    `SELECT id, name, estimated_minutes, section_id
+    `SELECT id, name, estimated_minutes, scheduled_start_time
      FROM routines
      WHERE name LIKE ? COLLATE NOCASE
      ORDER BY enabled DESC, name
@@ -44,7 +44,7 @@ tasks.get("/suggestions", async (c) => {
       id: string;
       name: string;
       estimated_minutes: number;
-      section_id: string;
+      scheduled_start_time: string;
     }>();
 
   const { results: taskRows } = await c.env.DB.prepare(
@@ -52,7 +52,7 @@ tasks.get("/suggestions", async (c) => {
             COALESCE((
               ${averageActualMinutesByTitle}
             ), t.estimated_minutes) AS estimated_minutes,
-            ds.section_id, MAX(t.rowid) as latest
+            ds.time AS section_time, MAX(t.rowid) as latest
      FROM tasks t
      JOIN daily_sections ds ON ds.id = t.daily_section_id
      WHERE t.routine_id IS NULL AND t.title LIKE ? COLLATE NOCASE
@@ -62,20 +62,20 @@ tasks.get("/suggestions", async (c) => {
      LIMIT 8`,
   )
     .bind(like)
-    .all<{ title: string; estimated_minutes: number; section_id: string }>();
+    .all<{ title: string; estimated_minutes: number; section_time: string }>();
 
   return c.json(
     [
       ...routineRows.map((row) => ({
         title: row.name,
         estimatedMinutes: row.estimated_minutes,
-        sectionId: row.section_id,
+        sectionTime: row.scheduled_start_time,
         routineId: row.id,
       })),
       ...taskRows.map((row) => ({
         title: row.title,
         estimatedMinutes: row.estimated_minutes,
-        sectionId: row.section_id,
+        sectionTime: row.section_time,
         routineId: null,
       })),
     ].slice(0, 8),
@@ -319,17 +319,16 @@ tasks.post("/:id/convert-to-routine", async (c) => {
   }
 
   const dailySection = await c.env.DB.prepare(
-    "SELECT section_id FROM daily_sections WHERE id = ?",
+    "SELECT id FROM daily_sections WHERE id = ?",
   )
     .bind(row.daily_section_id)
-    .first<{ section_id: string }>();
+    .first<{ id: string }>();
   if (dailySection === null) {
     return c.json({ error: "daily section not found" }, 404);
   }
 
   const routineRow = newRoutineRow({
     ...body,
-    sectionId: dailySection.section_id,
   });
 
   await c.env.DB.batch([

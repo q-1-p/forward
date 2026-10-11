@@ -46,8 +46,8 @@ export const recalcRoutineEstimate = async (
     .run();
 };
 
-// 指定日の「同じセクション」のdaily_section。移動先の日付の分が未生成なら生成する。
-// 同じセクションが無い（セクションを消したあとなど）場合は、その日の最も早いセクションへ落とす
+// 指定日の「同じ時刻」のdaily_section。移動先の日付の分が未生成なら生成する。
+// 同じ時刻が無い（セクションを消したあとなど）場合は、移動元の時刻が属するセクションへ落とす
 export const dailySectionOnDate = async (
   db: D1Database,
   date: string,
@@ -58,9 +58,18 @@ export const dailySectionOnDate = async (
   if (first === undefined) return null;
 
   const from = await db
-    .prepare("SELECT section_id FROM daily_sections WHERE id = ?")
+    .prepare("SELECT time FROM daily_sections WHERE id = ?")
     .bind(fromDailySectionId)
-    .first<{ section_id: string }>();
-  const same = dailySections.find((ds) => ds.section_id === from?.section_id);
-  return (same ?? first).id;
+    .first<{ time: string }>();
+  if (from === null) return first.id;
+  const same = dailySections.find((ds) => ds.time === from.time);
+  if (same !== undefined) return same.id;
+  const sorted = [...dailySections].sort((a, b) =>
+    a.time.localeCompare(b.time),
+  );
+  return (
+    [...sorted].reverse().find((ds) => ds.time <= from.time) ??
+    sorted[sorted.length - 1] ??
+    first
+  ).id;
 };

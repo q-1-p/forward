@@ -1,6 +1,8 @@
 import type { DailySectionRow, SectionRow } from "./rows.js";
 
-// 指定日のdaily_sectionsを、未生成のsectionについて自動生成してから全件返す。
+// 指定日のdaily_sectionsを、未生成の時刻について自動生成してから全件返す。
+// daily_sectionsはname/timeのスナップショットとして自立し、sectionsとは紐付かない。
+// 生成済みの行には触れない（セクションの時刻・名前変更は翌日以降の生成分から反映）。
 export const ensureDailySections = async (
   db: D1Database,
   date: string,
@@ -13,8 +15,8 @@ export const ensureDailySections = async (
     .bind(date)
     .all<DailySectionRow>();
 
-  const existingSectionIds = new Set(existing.map((d) => d.section_id));
-  const missing = allSections.filter((s) => !existingSectionIds.has(s.id));
+  const existingTimes = new Set(existing.map((d) => d.time));
+  const missing = allSections.filter((s) => !existingTimes.has(s.time));
 
   if (missing.length > 0) {
     const inserts = missing.map((s) => {
@@ -22,9 +24,9 @@ export const ensureDailySections = async (
       return db
         .prepare(
           // 並行リクエストが同時に生成を試みても片方が静かに勝つように OR IGNORE
-          "INSERT OR IGNORE INTO daily_sections (id, section_id, date, time) VALUES (?, ?, ?, ?)",
+          "INSERT OR IGNORE INTO daily_sections (id, date, name, time) VALUES (?, ?, ?, ?)",
         )
-        .bind(id, s.id, date, s.time);
+        .bind(id, date, s.name, s.time);
     });
     await db.batch(inserts);
   }

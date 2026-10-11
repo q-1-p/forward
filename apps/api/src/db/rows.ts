@@ -5,40 +5,36 @@ import {
   type RoutineFrequency,
   RoutineId,
   type Section,
-  SectionId,
   type Task,
   TaskId,
 } from "@task/domain";
 
 export type SectionRow = {
-  id: string;
-  name: string;
   time: string;
+  name: string;
 };
 
 export const toSection = (row: SectionRow): Section => ({
-  id: SectionId(row.id),
   name: row.name,
   time: row.time,
 });
 
 export type DailySectionRow = {
   id: string;
-  section_id: string;
   date: string;
+  name: string;
   time: string;
 };
 
 export const toDailySection = (row: DailySectionRow): DailySection => ({
   id: DailySectionId(row.id),
-  sectionId: SectionId(row.section_id),
   date: row.date,
+  name: row.name,
   time: row.time,
 });
 
 export type RoutineRow = {
   id: string;
-  section_id: string;
   name: string;
   estimated_minutes: number;
   scheduled_start_time: string;
@@ -48,7 +44,6 @@ export type RoutineRow = {
 
 export const toRoutine = (row: RoutineRow): Routine => ({
   id: RoutineId(row.id),
-  sectionId: SectionId(row.section_id),
   name: row.name,
   estimatedMinutes: row.estimated_minutes,
   scheduledStartTime: row.scheduled_start_time,

@@ -4,13 +4,13 @@ import { DailySection, type Task } from "@task/domain";
 import { elapsedSecondsOf, nextTaskOf, runningTaskOf } from "./running-task.js";
 
 const morning = DailySection.create({
-  sectionId: "s-morning" as DailySection["sectionId"],
   date: "2026-08-15",
+  name: "午前",
   time: "06:00",
 });
 const night = DailySection.create({
-  sectionId: "s-night" as DailySection["sectionId"],
   date: "2026-08-15",
+  name: "夜",
   time: "18:00",
 });
 

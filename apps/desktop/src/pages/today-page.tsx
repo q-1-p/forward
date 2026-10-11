@@ -16,7 +16,7 @@ import {
   todayString,
   useTaskDnd,
 } from "@task/app-core";
-import { type DailySection, type Section, Task } from "@task/domain";
+import { type DailySection, Task } from "@task/domain";
 import { SectionGroup } from "../components/domain/section/section-group";
 import { TaskRow } from "../components/domain/task/task-row";
 import "./today-page.css";
@@ -39,7 +39,6 @@ function ChevronIcon({ direction }: { direction: "left" | "right" }) {
 export function TodayPage({
   date,
   onChangeDate,
-  sections,
   dailySections,
   tasks,
   onAddTask,
@@ -57,7 +56,6 @@ export function TodayPage({
 }: {
   date: string;
   onChangeDate: (date: string) => void;
-  sections: readonly Section[];
   dailySections: readonly DailySection[];
   tasks: readonly Task[];
   onAddTask: () => void;
@@ -154,38 +152,29 @@ export function TodayPage({
         </header>
 
         <div className="today-page__sections">
-          {dailySections.map((dailySection) => {
-            const section = sections.find(
-              (s) => s.id === dailySection.sectionId,
-            );
-            if (section === undefined) return null;
-
-            return (
-              <SectionGroup
-                key={dailySection.id}
-                section={section}
-                dailySectionId={dailySection.id}
-                date={date}
-                tasks={tasksOf(dailySection.id)}
-                actualMinutesOf={Task.actualMinutes}
-                previousFinishedAtOf={(task) =>
-                  previousFinishedAtOf(tasks, task)
-                }
-                activeTaskId={activeTask?.id ?? null}
-                shift={shift}
-                onStartTask={onStartTask}
-                onFinishTask={onFinishTask}
-                onRestartTask={onRestartTask}
-                onChangeTaskTitle={onChangeTaskTitle}
-                onChangeTaskEstimate={onChangeTaskEstimate}
-                onChangeTaskTime={onChangeTaskTime}
-                onChangeTaskDate={onChangeTaskDate}
-                onToggleTaskIrregular={onToggleTaskIrregular}
-                onConvertTaskToRoutine={onConvertTaskToRoutine}
-                onDeleteTask={onDeleteTask}
-              />
-            );
-          })}
+          {dailySections.map((dailySection) => (
+            <SectionGroup
+              key={dailySection.id}
+              section={dailySection}
+              dailySectionId={dailySection.id}
+              date={date}
+              tasks={tasksOf(dailySection.id)}
+              actualMinutesOf={Task.actualMinutes}
+              previousFinishedAtOf={(task) => previousFinishedAtOf(tasks, task)}
+              activeTaskId={activeTask?.id ?? null}
+              shift={shift}
+              onStartTask={onStartTask}
+              onFinishTask={onFinishTask}
+              onRestartTask={onRestartTask}
+              onChangeTaskTitle={onChangeTaskTitle}
+              onChangeTaskEstimate={onChangeTaskEstimate}
+              onChangeTaskTime={onChangeTaskTime}
+              onChangeTaskDate={onChangeTaskDate}
+              onToggleTaskIrregular={onToggleTaskIrregular}
+              onConvertTaskToRoutine={onConvertTaskToRoutine}
+              onDeleteTask={onDeleteTask}
+            />
+          ))}
         </div>
       </main>
 

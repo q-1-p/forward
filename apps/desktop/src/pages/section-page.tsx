@@ -8,7 +8,7 @@ export function SectionPage({
 }: {
   sections: readonly Section[];
   onAddSection: () => void;
-  onOpenSection: (sectionId: Section["id"]) => void;
+  onOpenSection: (sectionTime: Section["time"]) => void;
 }) {
   return (
     <main>
@@ -34,10 +34,10 @@ export function SectionPage({
           </div>
           {sections.map((section) => (
             <button
-              key={section.id}
+              key={section.time}
               type="button"
               className="data-table__row"
-              onClick={() => onOpenSection(section.id)}
+              onClick={() => onOpenSection(section.time)}
             >
               <span className="section-page__name">{section.name}</span>
               <span className="data-table__cell--numeric data-table__cell--muted">

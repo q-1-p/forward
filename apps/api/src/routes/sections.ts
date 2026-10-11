@@ -13,36 +13,50 @@ sections.get("/", async (c) => {
 
 sections.post("/", async (c) => {
   const body = await c.req.json<{ name: string; time: string }>();
-  const id = crypto.randomUUID();
-  await c.env.DB.prepare(
-    "INSERT INTO sections (id, name, time) VALUES (?, ?, ?)",
+  const existing = await c.env.DB.prepare(
+    "SELECT * FROM sections WHERE time = ?",
   )
-    .bind(id, body.name, body.time)
+    .bind(body.time)
+    .first<SectionRow>();
+  if (existing !== null) return c.json({ error: "already exists" }, 409);
+  await c.env.DB.prepare("INSERT INTO sections (time, name) VALUES (?, ?)")
+    .bind(body.time, body.name)
     .run();
-  return c.json(toSection({ id, name: body.name, time: body.time }), 201);
+  return c.json(toSection({ time: body.time, name: body.name }), 201);
 });
 
-sections.patch("/:id", async (c) => {
-  const id = c.req.param("id");
+sections.patch("/:time", async (c) => {
+  const time = decodeURIComponent(c.req.param("time"));
   const body = await c.req.json<{ name?: string; time?: string }>();
-  const row = await c.env.DB.prepare("SELECT * FROM sections WHERE id = ?")
-    .bind(id)
+  const row = await c.env.DB.prepare("SELECT * FROM sections WHERE time = ?")
+    .bind(time)
     .first<SectionRow>();
   if (row === null) return c.json({ error: "not found" }, 404);
 
   const updated: SectionRow = {
-    id: row.id,
-    name: body.name ?? row.name,
     time: body.time ?? row.time,
+    name: body.name ?? row.name,
   };
-  await c.env.DB.prepare("UPDATE sections SET name = ?, time = ? WHERE id = ?")
-    .bind(updated.name, updated.time, updated.id)
+  if (updated.time !== row.time) {
+    const conflict = await c.env.DB.prepare(
+      "SELECT * FROM sections WHERE time = ?",
+    )
+      .bind(updated.time)
+      .first<SectionRow>();
+    if (conflict !== null) return c.json({ error: "already exists" }, 409);
+  }
+  await c.env.DB.prepare(
+    "UPDATE sections SET time = ?, name = ? WHERE time = ?",
+  )
+    .bind(updated.time, updated.name, row.time)
     .run();
   return c.json(toSection(updated));
 });
 
-sections.delete("/:id", async (c) => {
-  const id = c.req.param("id");
-  await c.env.DB.prepare("DELETE FROM sections WHERE id = ?").bind(id).run();
+sections.delete("/:time", async (c) => {
+  const time = decodeURIComponent(c.req.param("time"));
+  await c.env.DB.prepare("DELETE FROM sections WHERE time = ?")
+    .bind(time)
+    .run();
   return c.body(null, 204);
 });

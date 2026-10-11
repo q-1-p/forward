@@ -1,4 +1,4 @@
-import type { Routine, RoutineFrequency, Section } from "@task/domain";
+import type { Routine, RoutineFrequency } from "@task/domain";
 import { useCallback } from "react";
 import { api } from "../lib/api";
 import { todayString } from "../lib/format";
@@ -12,11 +12,6 @@ export type RoutineChanges = {
   enabled: boolean;
 };
 
-// 開始予定時刻以前で最も遅い時刻のセクションを割り当てる（該当なしは先頭）
-// 前提: sectionsはAPIが時刻昇順で返す
-const sectionFor = (sections: readonly Section[], time: string) =>
-  sections.findLast((s) => s.time <= time) ?? sections[0];
-
 // APIの並び順（有効が先、次に開始予定時刻の昇順）をクライアントでも再現し、
 // 有効/無効の切り替えや開始予定時刻の変更を再取得なしで画面に反映する
 const inDisplayOrder = (routines: readonly Routine[]) =>
@@ -26,7 +21,7 @@ const inDisplayOrder = (routines: readonly Routine[]) =>
       a.scheduledStartTime.localeCompare(b.scheduledStartTime),
   );
 
-export function useRoutines(sections: readonly Section[]) {
+export function useRoutines() {
   const {
     items: routines,
     setItems: setRoutines,
@@ -35,16 +30,12 @@ export function useRoutines(sections: readonly Section[]) {
   } = useRemoteList(useCallback(() => api.getRoutines(), []));
 
   // 作成後のルーチンを返す（タスク追加から無効ルーチンを作る動線で、そのidをタスクに紐付ける）
+  // 配置はscheduledStartTime基準でAPI側が決めるため、セクション指定は送らない
   const addRoutine = async (
     input: RoutineChanges,
   ): Promise<Routine | undefined> => {
-    const section = sectionFor(sections, input.scheduledStartTime);
-    if (section === undefined) return undefined;
     try {
-      const routine = await api.createRoutine({
-        sectionId: section.id,
-        ...input,
-      });
+      const routine = await api.createRoutine({ ...input });
       setRoutines((prev) => inDisplayOrder([...prev, routine]));
       return routine;
     } catch (error) {
@@ -59,17 +50,14 @@ export function useRoutines(sections: readonly Section[]) {
     routineId: Routine["id"],
     changes: RoutineChanges,
   ): Promise<void> => {
-    const section = sectionFor(sections, changes.scheduledStartTime);
-    const withSection =
-      section === undefined ? changes : { sectionId: section.id, ...changes };
     setRoutines((prev) =>
       inDisplayOrder(
         prev.map((routine) =>
-          routine.id === routineId ? { ...routine, ...withSection } : routine,
+          routine.id === routineId ? { ...routine, ...changes } : routine,
         ),
       ),
     );
-    const updating = api.updateRoutine(routineId, withSection, todayString());
+    const updating = api.updateRoutine(routineId, changes, todayString());
     sync(updating);
     return updating.then(
       () => undefined,

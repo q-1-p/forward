@@ -1,21 +1,17 @@
 import type { RoutineInput } from "@task/api-client";
 import { useTaskDraft } from "@task/app-core";
-import type { DailySection, Routine, Section } from "@task/domain";
+import type { DailySection, Routine } from "@task/domain";
 import { RoutineAddSheet } from "../routine/routine-add-sheet";
 import "./task-add-sheet.css";
 
 export function TaskAddSheet({
-  sections,
   dailySections,
   onCreateRoutine,
   onSubmit,
   onClose,
 }: {
-  sections: readonly Section[];
   dailySections: readonly DailySection[];
-  onCreateRoutine: (
-    input: Omit<RoutineInput, "sectionId">,
-  ) => Promise<Routine | undefined>;
+  onCreateRoutine: (input: RoutineInput) => Promise<Routine | undefined>;
   onSubmit: (
     dailySectionId: DailySection["id"],
     title: string,
@@ -100,16 +96,11 @@ export function TaskAddSheet({
               draft.setDailySectionId(event.target.value as DailySection["id"])
             }
           >
-            {dailySections.map((dailySection) => {
-              const section = sections.find(
-                (s) => s.id === dailySection.sectionId,
-              );
-              return (
-                <option key={dailySection.id} value={dailySection.id}>
-                  {section?.name ?? dailySection.id}
-                </option>
-              );
-            })}
+            {dailySections.map((dailySection) => (
+              <option key={dailySection.id} value={dailySection.id}>
+                {dailySection.name}
+              </option>
+            ))}
           </select>
         </label>
 

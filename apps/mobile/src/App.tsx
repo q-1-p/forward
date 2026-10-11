@@ -36,7 +36,7 @@ function Main() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [openTaskId, setOpenTaskId] = useState<string | null>(null);
   const [openRoutineId, setOpenRoutineId] = useState<string | null>(null);
-  const [openSectionId, setOpenSectionId] = useState<string | null>(null);
+  const [openSectionTime, setOpenSectionTime] = useState<string | null>(null);
   const [convertingTaskId, setConvertingTaskId] = useState<string | null>(null);
   const {
     sections,
@@ -66,7 +66,7 @@ function Main() {
 
   const openTask = tasks.find((t) => t.id === openTaskId);
   const openRoutine = routines.find((r) => r.id === openRoutineId);
-  const openSection = sections.find((s) => s.id === openSectionId);
+  const openSection = sections.find((s) => s.time === openSectionTime);
   const convertingTask = tasks.find((t) => t.id === convertingTaskId);
 
   return (
@@ -77,7 +77,6 @@ function Main() {
           <TodayPage
             date={date}
             onChangeDate={setDate}
-            sections={sections}
             dailySections={dailySections}
             tasks={tasks}
             onStartTask={startTask}
@@ -89,7 +88,7 @@ function Main() {
         ) : view === "routine" ? (
           <RoutinePage routines={routines} onOpenRoutine={setOpenRoutineId} />
         ) : (
-          <SectionPage sections={sections} onOpenSection={setOpenSectionId} />
+          <SectionPage sections={sections} onOpenSection={setOpenSectionTime} />
         )}
       </PullToRefresh>
 
@@ -124,7 +123,6 @@ function Main() {
 
       {isAdding && view === "task" && (
         <TaskAddSheet
-          sections={sections}
           dailySections={dailySections}
           onCreateRoutine={addRoutine}
           onSubmit={addTask}
@@ -149,16 +147,15 @@ function Main() {
       {openSection !== undefined && (
         <SectionEditSheet
           section={openSection}
-          onSave={(changes) => updateSection(openSection.id, changes)}
-          onDelete={() => deleteSection(openSection.id)}
-          onClose={() => setOpenSectionId(null)}
+          onSave={(changes) => updateSection(openSection.time, changes)}
+          onDelete={() => deleteSection(openSection.time)}
+          onClose={() => setOpenSectionTime(null)}
         />
       )}
 
       {openTask !== undefined && (
         <TaskDetailSheet
           task={openTask}
-          sections={sections}
           dailySections={dailySections}
           previousFinishedAt={previousFinishedAtOf(tasks, openTask)}
           onSave={(changes) => updateTaskDetails(openTask.id, changes)}
