@@ -1,25 +1,26 @@
 import type { DailySectionRow, SectionRow } from "./rows.js";
 
-// 指定日のdaily_sectionsを、未生成の時刻について自動生成してから全件返す。
+// 指定日のdaily_sectionsを、未生成の日について自動生成してから全件返す。
 // daily_sectionsはname/timeのスナップショットとして自立し、sectionsとは紐付かない。
-// 生成済みの行には触れない（セクションの時刻・名前変更は翌日以降の生成分から反映）。
+// 生成済みの日には触れない（セクションの追加・時刻・名前変更は、まだ開いていない日以降の生成分から反映）。
 export const ensureDailySections = async (
   db: D1Database,
   date: string,
 ): Promise<DailySectionRow[]> => {
-  const { results: allSections } = await db
-    .prepare("SELECT * FROM sections")
-    .all<SectionRow>();
   const { results: existing } = await db
-    .prepare("SELECT * FROM daily_sections WHERE date = ?")
+    .prepare("SELECT * FROM daily_sections WHERE date = ? ORDER BY time")
     .bind(date)
     .all<DailySectionRow>();
 
-  const existingTimes = new Set(existing.map((d) => d.time));
-  const missing = allSections.filter((s) => !existingTimes.has(s.time));
+  // すでに1件でも作られている日には追加しない
+  if (existing.length > 0) return existing;
 
-  if (missing.length > 0) {
-    const inserts = missing.map((s) => {
+  const { results: allSections } = await db
+    .prepare("SELECT * FROM sections")
+    .all<SectionRow>();
+
+  if (allSections.length > 0) {
+    const inserts = allSections.map((s) => {
       const id = crypto.randomUUID();
       return db
         .prepare(
