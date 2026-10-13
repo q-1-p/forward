@@ -69,12 +69,6 @@
   line-height: 1;
 }
 
-.task-detail-sheet__times {
-  margin: 0;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
 .task-detail-sheet__field {
   display: flex;
   align-items: center;
@@ -83,7 +77,6 @@
   color: var(--text-secondary);
 }
 
-.task-detail-sheet__field select,
 .task-detail-sheet__field input {
   border: 1px solid var(--border);
   border-radius: 8px;

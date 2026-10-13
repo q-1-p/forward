@@ -1,11 +1,10 @@
 import {
   combineDateAndTime,
-  formatMinutes,
   statusOf,
   todayString,
   toTimeInputValue,
 } from "@task/app-core";
-import { DailySection, Task } from "@task/domain";
+import { DailySection, type Task } from "@task/domain";
 import { type FormEvent, useState } from "react";
 import { TaskStatusIcon } from "./task-status-icon";
 import "./task-detail-sheet.css";
@@ -56,7 +55,6 @@ export function TaskDetailSheet({
   );
 
   const status = statusOf(task);
-  const actualMinutes = Task.actualMinutes(task);
 
   const handleStartedAtChange = (value: string) => {
     setStartedAtTime(value);
@@ -158,10 +156,6 @@ export function TaskDetailSheet({
           />
         </label>
 
-        <p className="task-detail-sheet__times">
-          実績 {formatMinutes(actualMinutes)}
-        </p>
-
         {task.routineId !== null && task.finishedAt !== null && (
           <label className="task-detail-sheet__field task-detail-sheet__field--checkbox">
             <input
@@ -192,24 +186,6 @@ export function TaskDetailSheet({
               if (event.target.value !== "") setDate(event.target.value);
             }}
           />
-        </label>
-
-        {/* 選べるのは表示中の日付のセクション。別の日へ移すときは、
-            同じ名前のセクションへの割り当てをAPI側が引き受ける */}
-        <label className="task-detail-sheet__field">
-          <span>セクション</span>
-          <select
-            value={dailySectionId}
-            onChange={(event) =>
-              setDailySectionId(event.target.value as DailySection["id"])
-            }
-          >
-            {dailySections.map((dailySection) => (
-              <option key={dailySection.id} value={dailySection.id}>
-                {dailySection.name}
-              </option>
-            ))}
-          </select>
         </label>
 
         {task.routineId === null && (
